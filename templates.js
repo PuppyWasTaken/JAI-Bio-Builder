@@ -48,5 +48,31 @@ window.JAI_BIO_TEMPLATES = [
   <a class="_appModalBadge_xxqvx_134" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
 </p>
 `
+  },
+  {
+    name: 'Side by Side Text',
+    category: 'Text Containers',
+    description: 'White outlined box allowing for short sentences to be put side by side.',
+    code: `
+<p class="_iosAlert_1s17f_263">
+  <span style="color:rgb(255, 255, 255)">Short sentence 1</span>
+  <span style="color:rgb(0, 93, 180)">Short sentence 2</span>
+</p>
+`
+  },
+  {
+    name: 'Scenario Box',
+    categories: ['Text Containers', 'Buttons'],
+    description: 'Pale white, Semi-transparent text box with links or tags inside',
+    code: `
+<p class="_container_1ayqi_5">
+  <span style="color:rgb(255, 255, 255);font-size:2rem;">Scenario 1 Title</span>
+  <span style="color:rgb(119, 119, 119);font-size:1rem;">Scenario Description goes here.</span>
+  <br>
+  <a class="_quickScheduleButton_1s17f_940" href="1">Tag/Link 1</a>
+  <a class="_quickScheduleButton_1s17f_940" href="2">Tag/Link 2</a>
+  <a class="_quickScheduleButton_1s17f_940" href="3">Tag/Link 3</a>
+</p>
+`
   }
 ];

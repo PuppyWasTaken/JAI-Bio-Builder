@@ -31,6 +31,17 @@ img {
     }
     #topbar h1 { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #75845c; text-transform:uppercase;font-family:monospace; text-align: center;}
     #topbar span { font-size: 11px; color: #b0b7bf; }
+
+    #toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      background: #161208;
+      border-bottom: 1px solid #2e2a1a;
+      flex-shrink: 0;
+    }
     .tb-group {
       display: flex;
       align-items: center;
@@ -144,8 +155,6 @@ img {
     }
     #source-editor {
       flex: 1; padding: 14px;
-      font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
-      font-size: 11px; line-height: 1.65;
       border: none;
       background: #0e0c09;
       color: #ffffff;
@@ -598,6 +607,9 @@ footer {
       --ui-modal: rgba(0,0,0,.75);
       --ui-logo-bg: #f3ead5;
       --ui-logo-stroke: #000000;
+      --source-tag: #a5bb83;
+      --source-attribute: #e2b97e;
+      --source-value: #e3a5a0;
     }
 
     body[data-theme="midnight"] {
@@ -620,6 +632,9 @@ footer {
       --ui-modal: rgba(0,0,0,.82);
       --ui-logo-bg: #282442;
       --ui-logo-stroke: #f5f5f4;
+      --source-tag: #b4adff;
+      --source-attribute: #a6d3ff;
+      --source-value: #d6bafa;
     }
 
     body[data-theme="cream"] {
@@ -642,6 +657,9 @@ footer {
       --ui-modal: rgba(40,36,66,.42);
       --ui-logo-bg: #f6eee3;
       --ui-logo-stroke: #282442;
+      --source-tag: #3d348a;
+      --source-attribute: #75495f;
+      --source-value: #376146;
     }
 
     body[data-theme="white"] {
@@ -664,6 +682,9 @@ footer {
       --ui-modal: rgba(0,0,0,.35);
       --ui-logo-bg: #f2f2f2;
       --ui-logo-stroke: #171717;
+      --source-tag: #2457b8;
+      --source-attribute: #804394;
+      --source-value: #16674d;
     }
 
     body[data-theme="green-pink"] {
@@ -686,6 +707,9 @@ footer {
       --ui-modal: rgba(40,36,66,.42);
       --ui-logo-bg: #ffd8d4;
       --ui-logo-stroke: #282442;
+      --source-tag: #963f58;
+      --source-attribute: #536028;
+      --source-value: #716022;
     }
 
     body[data-theme="forest"] {
@@ -708,6 +732,9 @@ footer {
       --ui-modal: rgba(0,0,0,.78);
       --ui-logo-bg: #153424;
       --ui-logo-stroke: #ecf7ef;
+      --source-tag: #a5dd93;
+      --source-attribute: #8edac5;
+      --source-value: #e7ca89;
     }
 
 	body[data-theme="charcoal"] {
@@ -730,6 +757,9 @@ footer {
 	  --ui-modal: rgba(0,0,0,.8);
 	  --ui-logo-bg: #333333;
 	  --ui-logo-stroke: #e6e6e6;
+	  --source-tag: #bfc7d3;
+	  --source-attribute: #ddd0b5;
+	  --source-value: #a7cbbb;
 	}
 
     body[data-theme="synthwave"] {
@@ -752,6 +782,9 @@ footer {
       --ui-modal: rgba(7,3,18,.86);
       --ui-logo-bg: #2c1b45;
       --ui-logo-stroke: #f7eaff;
+      --source-tag: #ff84d4;
+      --source-attribute: #80e8ee;
+      --source-value: #e0b1ff;
     }
 
     body[data-theme="pastel-cute"] {
@@ -774,6 +807,9 @@ footer {
       --ui-modal: rgba(75,49,75,.36);
       --ui-logo-bg: #ffeaf3;
       --ui-logo-stroke: #59485a;
+      --source-tag: #a13d74;
+      --source-attribute: #655088;
+      --source-value: #2f656a;
     }
 
     body[data-theme="retro"] {
@@ -796,6 +832,9 @@ footer {
       --ui-modal: rgba(40,36,66,.42);
       --ui-logo-bg: #c4e5c4;
       --ui-logo-stroke: #282442;
+      --source-tag: #a8423c;
+      --source-attribute: #5c5930;
+      --source-value: #2e6957;
     }
 
     body,
@@ -808,7 +847,6 @@ footer {
     #status,
     .pane-label,
     #rich-editor,
-    #source-editor,
     #preview-background,
     #preview-bg-custom,
     #color-swatch,
@@ -1145,17 +1183,15 @@ footer {
 
     #toolbar {
       display: flex;
-      flex-shrink: 0;
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
       background: var(--ui-surface);
-      border-bottom: 1px solid;
       border-bottom-color: var(--ui-border);
       box-shadow: 0 1px 0 rgba(0,0,0,.08);
       overflow-x: auto;
       scrollbar-width: thin;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
     }
 
     .tb-group {
@@ -1342,7 +1378,7 @@ footer {
     #palette-panel input[type="color"] { width: 34px; height: 30px; padding: 2px; cursor: pointer; }
     #palette-message { min-height: 32px; margin-top: 8px; overflow-wrap: anywhere; }
     #palette-count { margin-left: auto; color: var(--ui-muted); font-size: 11px; }
-    /* Numbered, non-wrapping source editor. The highlight layer never changes the HTML. */
+    /* Numbered source editor with visual wrapping only. */
     #html-pane > .pane-label { flex-wrap: wrap; gap: 6px; }
     .html-output-actions { flex-wrap: wrap; }
     #jump-section-btn, #autocomplete-html-btn {
@@ -1360,12 +1396,35 @@ footer {
       font: 11px/18px 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
       text-align: right; user-select: none;
     }
-    #source-gutter > div { height: 18px; }
     #source-gutter .linked-line { color: var(--ui-accent); font-weight: bold; background: var(--ui-shadow); }
-    #source-viewport { position: relative; flex: 1; min-width: 0; overflow: hidden; }
+    #source-viewport { position: relative; flex: 1; min-width: 0; overflow: hidden; overflow: clip; }
+    #source-editor, #source-measure {
+      font: 11px/18px 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      white-space: pre-wrap; overflow-wrap: break-word; tab-size: 2;
+    }
     #source-editor {
       position: relative; display: block; height: 100%; margin: 0; min-height: 0;
-      background: transparent; white-space: pre; overflow: auto; tab-size: 2; line-height: 18px;
+      background: transparent; overflow: auto;
+    }
+    #source-measure {
+      position: absolute; top: 0; left: 0; visibility: hidden;
+      color: var(--ui-text); pointer-events: none; user-select: none;
+    }
+    #source-measure > div { min-height: 18px; }
+    .source-syntax:not(.source-composing) #source-measure { visibility: visible; }
+    .source-syntax:not(.source-composing) #source-editor { color: transparent; caret-color: var(--ui-text); }
+    .source-syntax:not(.source-composing) #source-editor::selection {
+      color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 77%, var(--ui-accent));
+    }
+    #source-measure::highlight(jai-source-tag) { color: var(--source-tag); }
+    #source-measure::highlight(jai-source-attribute) { color: var(--source-attribute); }
+    #source-measure::highlight(jai-source-value) { color: var(--source-value); }
+    #source-measure::highlight(jai-source-comment) { color: color-mix(in srgb, var(--ui-muted) 80%, var(--ui-text)); }
+    #source-measure::highlight(jai-source-entity) { color: color-mix(in oklab, var(--source-attribute), var(--source-tag)); }
+    @media (forced-colors: active) {
+      .source-syntax:not(.source-composing) #source-measure { visibility: hidden; }
+      .source-syntax:not(.source-composing) #source-editor { color: CanvasText; caret-color: CanvasText; }
+      .source-syntax:not(.source-composing) #source-editor::selection { color: HighlightText; background: Highlight; }
     }
     #source-line-highlight {
       position: absolute; left: 0; right: 0; pointer-events: none;
@@ -1461,7 +1520,7 @@ footer {
       padding: 6px 8px; background: var(--ui-surface-3); gap: 6px;
     }
     .template-title-wrap {
-      display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; flex: 1; min-width: 0;
     }
     .template-name {
       font-size: 12px; font-weight: 600; color: var(--ui-accent);
@@ -1471,7 +1530,7 @@ footer {
       font-size: 9px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
       padding: 1px 6px; border-radius: 999px;
       border: 1px solid var(--ui-border-strong); background: var(--ui-surface);
-      color: var(--ui-muted); flex-shrink: 0;
+      color: var(--ui-muted); flex-shrink: 0; max-width: 100%; overflow-wrap: anywhere;
     }
     .template-desc {
       padding: 5px 8px; font-size: 11px; line-height: 1.45;
@@ -1663,7 +1722,8 @@ footer {
         <div id="source-gutter" aria-hidden="true"></div>
         <div id="source-viewport">
           <div id="source-line-highlight" hidden></div>
-          <textarea id="source-editor" spellcheck="false" wrap="off" aria-label="Editable HTML source"></textarea>
+          <div id="source-measure" aria-hidden="true"></div>
+          <textarea id="source-editor" spellcheck="false" wrap="soft" aria-label="Editable HTML source"></textarea>
         </div>
       </div>
     </div>
@@ -1786,7 +1846,7 @@ footer {
     <div id="templates-category-wrap" class="class-filters" hidden>
       <label for="templates-category">Filter by category
         <select id="templates-category">
-          <option value="all">All categories</option>
+          <option value="">All categories</option>
         </select>
       </label>
     </div>
@@ -7357,48 +7417,181 @@ beautifyBtn.addEventListener('click', () => {
 
 
 const sourceGutter = document.getElementById('source-gutter');
+const sourceMeasure = document.getElementById('source-measure');
 const sourceLineHighlight = document.getElementById('source-line-highlight');
 const jumpSectionBtn = document.getElementById('jump-section-btn');
 const autocompleteHtmlBtn = document.getElementById('autocomplete-html-btn');
 const AUTO_CLOSE_KEY = 'jaiBioBuilder_autoCloseTags';
 const SOURCE_VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+const sourceViewport = sourceEditor.parentElement;
+const sourceSyntax = typeof Highlight === 'function' && CSS.highlights
+  ? Object.fromEntries(['tag', 'attribute', 'value', 'comment', 'entity'].map(kind => {
+      const highlight = new Highlight();
+      CSS.highlights.set('jai-source-' + kind, highlight);
+      return [kind, highlight];
+    }))
+  : null;
 let linkedEditorRange = null;
 let linkedSourceLines = null;
-let sourceLineCount = 0;
+let measuredSource = null;
+let measuredSourceWidth = 0;
+let sourceLineLayout = [];
+let sourcePaddingTop = 0;
+let sourcePaddingLeft = 0;
+let sourceLineHeight = 0;
 let linkedHighlightQueued = false;
 let autoCloseTags = true;
 try { autoCloseTags = localStorage.getItem(AUTO_CLOSE_KEY) !== '0'; } catch (e) {}
 
-function refreshSourceLines() {
-  const count = sourceEditor.value.split('\n').length;
-  if (count !== sourceLineCount) {
-    sourceLineCount = count;
-    const lines = document.createDocumentFragment();
-    for (let i = 1; i <= count; i++) {
-      const line = document.createElement('div');
-      line.textContent = i;
-      lines.append(line);
+function refreshSourceSyntax(html, rows) {
+  if (!sourceSyntax) return;
+  Object.values(sourceSyntax).forEach(highlight => highlight.clear());
+
+  // Colour the existing plain-text mirror, so no spans can change where the textarea wraps.
+  let offset = 0;
+  const starts = rows.map(row => {
+    const start = offset;
+    offset += row.length + 1;
+    return start;
+  });
+  function endpoint(position) {
+    let lo = 0, hi = starts.length;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (starts[mid] <= position) lo = mid;
+      else hi = mid;
     }
-    sourceGutter.replaceChildren(lines);
-    sourceGutter.style.minWidth = Math.max(38, String(count).length * 7 + 16) + 'px';
+    const row = sourceMeasure.children[lo];
+    return [row.firstChild || row, position - starts[lo]];
   }
+  function paint(kind, start, end) {
+    const range = new Range();
+    range.setStart(...endpoint(start));
+    range.setEnd(...endpoint(end));
+    sourceSyntax[kind].add(range);
+  }
+
+  // Match source text rather than parsing it as markup; incomplete tags are normal while typing.
+  const tokens = /<!--[\s\S]*?(?:-->|$)|<![a-z][^>]*>?|(<\/?)([a-z][\w:.-]*)(?=[\s/>]|$)((?:[^<>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*)(>)?|&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi;
+  let token;
+  while ((token = tokens.exec(html))) {
+    const [text, opener, name, attributes, closer] = token;
+    const start = token.index, end = tokens.lastIndex;
+    if (!name) {
+      paint(text.startsWith('<!--') ? 'comment' : text[0] === '&' ? 'entity' : 'tag', start, end);
+      continue;
+    }
+    const attributeStart = start + opener.length + name.length;
+    paint('tag', start, attributeStart);
+    if (closer) paint('tag', end - 1, end);
+    const namesAndValues = /([^\s"'<>/=]+)(?:\s*=\s*("[^"]*(?:"|$)|'[^']*(?:'|$)|[^\s"'\x60=<>]+)?)?/g;
+    for (const attr of attributes.matchAll(namesAndValues)) {
+      const attrStart = attributeStart + attr.index;
+      paint('attribute', attrStart, attrStart + attr[1].length);
+      if (attr[2]) {
+        const valueEnd = attrStart + attr[0].length;
+        paint('value', valueEnd - attr[2].length, valueEnd);
+      }
+    }
+    // Angle brackets inside these elements are text, not HTML tags.
+    if (opener === '<' && closer && /^(script|style|textarea|title)$/i.test(name)) {
+      const closing = new RegExp('</' + name + '(?=[\\s/>])', 'ig');
+      closing.lastIndex = end;
+      const match = closing.exec(html);
+      if (!match) break;
+      tokens.lastIndex = match.index;
+    }
+  }
+  sourceViewport.classList.add('source-syntax');
+}
+
+function refreshSourceLines() {
+  const html = sourceEditor.value;
+  if (html !== measuredSource) {
+    const rows = html.split('\n');
+    const mirror = document.createDocumentFragment();
+    const gutter = document.createDocumentFragment();
+    for (let i = 0; i < rows.length; i++) {
+      const row = document.createElement('div');
+      row.textContent = rows[i];
+      mirror.append(row);
+      const number = document.createElement('div');
+      number.textContent = i + 1;
+      gutter.append(number);
+    }
+    sourceMeasure.replaceChildren(mirror);
+    refreshSourceSyntax(html, rows);
+    sourceGutter.replaceChildren(gutter);
+    sourceGutter.style.minWidth = Math.max(38, String(rows.length).length * 7 + 16) + 'px';
+    measuredSource = html;
+    measuredSourceWidth = 0;
+    sourceLineLayout = [];
+  }
+
+  // Match the textarea's content width, excluding its padding and scrollbar.
+  const style = getComputedStyle(sourceEditor);
+  const scrollbar = sourceEditor.offsetWidth - sourceEditor.clientWidth;
+  sourcePaddingLeft = parseFloat(style.paddingLeft);
+  const width = sourceEditor.getBoundingClientRect().width - scrollbar - sourcePaddingLeft - parseFloat(style.paddingRight);
+  if (width > 0 && width !== measuredSourceWidth) {
+    measuredSourceWidth = width;
+    sourcePaddingTop = parseFloat(style.paddingTop);
+    sourceLineHeight = parseFloat(style.lineHeight);
+    sourceMeasure.style.width = width + 'px';
+    sourceLineLayout = Array.from(sourceMeasure.children, row => ({ top: row.offsetTop, height: row.offsetHeight }));
+    sourceLineLayout.forEach(({ height }, i) => { sourceGutter.children[i].style.height = height + 'px'; });
+  }
+
   paintLinkedLines(linkedSourceLines);
 }
 
 function paintLinkedLines(lines) {
   linkedSourceLines = lines;
-  sourceLineHighlight.hidden = !lines;
   sourceGutter.querySelectorAll('.linked-line').forEach(line => line.classList.remove('linked-line'));
-  if (lines) {
-    const lineHeight = parseFloat(getComputedStyle(sourceEditor).lineHeight);
-    sourceLineHighlight.style.top = (14 + lines.first * lineHeight - sourceEditor.scrollTop) + 'px';
-    sourceLineHighlight.style.height = ((lines.last - lines.first + 1) * lineHeight) + 'px';
+  const first = lines && sourceLineLayout[lines.first];
+  const last = lines && sourceLineLayout[lines.last];
+  sourceLineHighlight.hidden = !first || !last;
+  if (first && last) {
+    sourceLineHighlight.style.height = (last.top + last.height - first.top) + 'px';
     for (let i = lines.first; i <= lines.last; i++) sourceGutter.children[i]?.classList.add('linked-line');
   }
-  sourceGutter.scrollTop = sourceEditor.scrollTop;
+  syncSourceScroll();
 }
 
-sourceEditor.addEventListener('scroll', () => paintLinkedLines(linkedSourceLines));
+function syncSourceScroll() {
+  const scrollTop = sourceEditor.scrollTop;
+  sourceGutter.scrollTop = scrollTop;
+  if (sourceSyntax) {
+    sourceMeasure.style.transform = `translate(${sourcePaddingLeft - sourceEditor.scrollLeft}px, ${sourcePaddingTop - scrollTop}px)`;
+  }
+  if (!sourceLineHighlight.hidden) {
+    sourceLineHighlight.style.top = (sourcePaddingTop + sourceLineLayout[linkedSourceLines.first].top - scrollTop) + 'px';
+  }
+}
+
+sourceEditor.addEventListener('scroll', syncSourceScroll);
+if (sourceSyntax) {
+  sourceEditor.addEventListener('compositionstart', () => sourceViewport.classList.add('source-composing'));
+  sourceEditor.addEventListener('compositionend', () => sourceViewport.classList.remove('source-composing'));
+}
+new ResizeObserver(refreshSourceLines).observe(sourceEditor);
+document.fonts?.addEventListener('loadingdone', () => {
+  measuredSourceWidth = 0;
+  refreshSourceLines();
+});
+
+function getSourcePositionTop(lineIndex, column) {
+  const row = sourceMeasure.children[lineIndex];
+  const layout = sourceLineLayout[lineIndex];
+  if (!layout || !column || !row?.firstChild) return layout?.top || 0;
+  // A selection can start partway through a wrapped logical line.
+  const range = document.createRange();
+  range.setStart(row.firstChild, column);
+  range.setEnd(row.firstChild, Math.min(column + 1, row.textContent.length));
+  const rect = range.getClientRects()[0];
+  const wrappedRow = rect ? Math.round((rect.top - row.getBoundingClientRect().top) / sourceLineHeight) : 0;
+  return layout.top + wrappedRow * sourceLineHeight;
+}
 
 function indexSourceHTML(html) {
   const elements = [], characters = [], stack = [];
@@ -7514,14 +7707,15 @@ document.addEventListener('selectionchange', () => {
 
 jumpSectionBtn.addEventListener('mousedown', event => event.preventDefault());
 jumpSectionBtn.addEventListener('click', () => {
+  refreshSourceLines();
   const mapped = updateLinkedHighlight();
   if (!mapped) { statusEl.textContent = 'Select text or place the caret in Edit first.'; return; }
+  const column = mapped.start - (sourceEditor.value.slice(0, mapped.start).lastIndexOf('\n') + 1);
   sourceEditor.focus({ preventScroll: true });
   sourceEditor.setSelectionRange(mapped.start, mapped.end);
-  const lineHeight = parseFloat(getComputedStyle(sourceEditor).lineHeight);
-  sourceEditor.scrollTop = Math.max(0, 14 + linkedSourceLines.first * lineHeight - sourceEditor.clientHeight / 3);
+  sourceEditor.scrollTop = Math.max(0, sourcePaddingTop + getSourcePositionTop(linkedSourceLines.first, column) - sourceEditor.clientHeight / 3);
   sourceEditor.scrollLeft = 0;
-  paintLinkedLines(linkedSourceLines);
+  syncSourceScroll();
   statusEl.textContent = 'HTML line ' + (linkedSourceLines.first + 1) +
     (linkedSourceLines.last > linkedSourceLines.first ? '–' + (linkedSourceLines.last + 1) : '');
 });
@@ -8928,20 +9122,24 @@ function normalizeTemplates(raw) {
     const name = typeof entry.name === 'string' ? entry.name.trim() : '';
     const codeRaw = typeof entry.code === 'string' ? entry.code : '';
     if (!name || !codeRaw.trim()) return;
-    const category = typeof entry.category === 'string' ? entry.category.trim() : '';
+    const labels = Array.isArray(entry.categories) ? entry.categories : [];
+    const categories = [...new Set([...labels, entry.category]
+      .filter(label => typeof label === 'string')
+      .map(label => label.trim())
+      .filter(Boolean))];
     const description = typeof entry.description === 'string' ? entry.description.trim() : '';
     const codeDisplay = normalizeTemplateCode(codeRaw);
     const cleanHTML = sanitizeHTML(compactHTML(codeRaw));
     results.push({
       id: index,
       name,
-      category,
+      categories,
       description,
       code: codeRaw,
       codeDisplay,
       cleanHTML,
       nameLower: name.toLowerCase(),
-      categoryLower: category.toLowerCase(),
+      categoriesLower: categories.map(label => label.toLowerCase()),
       descLower: description.toLowerCase(),
       codeLower: codeDisplay.toLowerCase()
     });
@@ -8974,11 +9172,11 @@ function buildTemplatePreviewDoc(bodyHTML) {
 }
 
 function updateTemplateCategories() {
-  const prev = templatesCategory.value || 'all';
-  const categories = [...new Set(allTemplates.map(t => t.category).filter(Boolean))];
+  const prev = templatesCategory.value;
+  const categories = [...new Set(allTemplates.flatMap(tpl => tpl.categories))];
   templatesCategory.replaceChildren();
   const allOpt = document.createElement('option');
-  allOpt.value = 'all';
+  allOpt.value = '';
   allOpt.textContent = 'All categories';
   templatesCategory.appendChild(allOpt);
   categories.forEach(cat => {
@@ -8987,7 +9185,7 @@ function updateTemplateCategories() {
     opt.textContent = cat;
     templatesCategory.appendChild(opt);
   });
-  templatesCategory.value = categories.includes(prev) ? prev : 'all';
+  templatesCategory.value = categories.includes(prev) ? prev : '';
   templatesCategoryWrap.hidden = categories.length === 0;
 }
 
@@ -9116,10 +9314,10 @@ function buildTemplateCard(tpl) {
   nameEl.textContent = tpl.name;
   titleWrap.appendChild(nameEl);
 
-  if (tpl.category) {
+  for (const category of tpl.categories) {
     const badge = document.createElement('span');
     badge.className = 'template-badge';
-    badge.textContent = tpl.category;
+    badge.textContent = category;
     titleWrap.appendChild(badge);
   }
 
@@ -9201,8 +9399,8 @@ function renderTemplatesList() {
   const q = templatesSearch.value.trim().toLowerCase();
   const cat = templatesCategory.value;
   const filtered = allTemplates.filter(tpl =>
-    (cat === 'all' || tpl.category === cat) &&
-    (!q || tpl.nameLower.includes(q) || tpl.descLower.includes(q) || tpl.categoryLower.includes(q) || tpl.codeLower.includes(q))
+    (!cat || tpl.categories.includes(cat)) &&
+    (!q || tpl.nameLower.includes(q) || tpl.descLower.includes(q) || tpl.categoriesLower.some(label => label.includes(q)) || tpl.codeLower.includes(q))
   );
 
   if (!filtered.length) {
