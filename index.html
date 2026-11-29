@@ -31,17 +31,6 @@ img {
     }
     #topbar h1 { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #75845c; text-transform:uppercase;font-family:monospace; text-align: center;}
     #topbar span { font-size: 11px; color: #b0b7bf; }
-
-    #toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      background: #161208;
-      border-bottom: 1px solid #2e2a1a;
-      flex-shrink: 0;
-    }
     .tb-group {
       display: flex;
       align-items: center;
@@ -1156,15 +1145,17 @@ footer {
 
     #toolbar {
       display: flex;
+      flex-shrink: 0;
       align-items: center;
       gap: 6px;
       padding: 6px 10px;
       background: var(--ui-surface);
+      border-bottom: 1px solid;
       border-bottom-color: var(--ui-border);
       box-shadow: 0 1px 0 rgba(0,0,0,.08);
       overflow-x: auto;
       scrollbar-width: thin;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
     }
 
     .tb-group {
@@ -1251,30 +1242,46 @@ footer {
 
     #apply-color-btn { width: 30px; height: 30px; }
 
-    #panel-toggle {
+    #panel-toggle,
+    #templates-toggle {
       min-height: 30px;
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 0 10px;
+      border: 1px solid var(--ui-border-strong);
       border-radius: 7px;
       font-size: 10px;
       font-weight: 700;
       letter-spacing: .04em;
       text-transform: uppercase;
-      border-color: var(--ui-border-strong);
       background: var(--ui-surface-3);
       color: var(--ui-accent);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background .15s, border-color .15s, color .15s;
     }
 
-    #panel-toggle:hover {
+    #panel-toggle:hover,
+    #templates-toggle:hover {
       background: var(--ui-surface-hover);
       border-color: var(--ui-accent);
       color: var(--ui-text);
     }
 
+    #panel-toggle.active,
+    #templates-toggle.active {
+      background: var(--ui-surface-hover);
+      border-color: var(--ui-accent);
+      color: var(--ui-text);
+      box-shadow: inset 0 -2px 0 var(--ui-accent);
+    }
+
+    #templates-toggle:active { transform: translateY(1px); }
+    #templates-toggle svg { width: 15px; height: 15px; flex-shrink: 0; }
+
     @media (prefers-reduced-motion: reduce) {
-      #topbar, #class-panel, #class-panel > *, #header-collapse-btn svg { transition: none !important; }
+      #topbar, #class-panel, #class-panel > *, #templates-panel, #templates-panel > *, #header-collapse-btn svg { transition: none !important; }
     }
 
     @media screen and (max-width: 700px) {
@@ -1365,6 +1372,143 @@ footer {
       background: var(--ui-shadow); border-left: 2px solid var(--ui-accent);
     }
     #source-line-highlight[hidden] { display: none; }
+
+    #templates-panel {
+      width: 0; overflow: hidden;
+      border-left: 1px solid var(--ui-border);
+      transition: width .28s cubic-bezier(.22,.61,.36,1), opacity .18s ease, transform .28s cubic-bezier(.22,.61,.36,1), visibility 0s linear .28s, background-color .18s ease, border-color .18s ease;
+      background: var(--ui-panel);
+      display: flex; flex-direction: column; flex-shrink: 0;
+      opacity: 0;
+      transform: translateX(18px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    #templates-panel.open {
+      width: 370px;
+      opacity: 1;
+      transform: translateX(0);
+      visibility: visible;
+      pointer-events: auto;
+      transition-delay: 0s, 0s, 0s, 0s, 0s, 0s;
+    }
+    #templates-panel > * {
+      opacity: 0;
+      transform: translateX(14px);
+      transition: opacity .22s ease, transform .28s cubic-bezier(.22,.61,.36,1);
+    }
+    #templates-panel.open > * {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    #templates-panel.open > *:nth-child(2) { transition-delay: .025s; }
+    #templates-panel.open > *:nth-child(3) { transition-delay: .05s; }
+    #templates-panel.open > *:nth-child(4) { transition-delay: .075s; }
+    #templates-panel.open > *:nth-child(5) { transition-delay: .1s; }
+
+    #templates-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 14px; border-bottom: 1px solid var(--ui-border); flex-shrink: 0;
+    }
+    #templates-header h3 { font-size: 13px; font-weight: 600; color: var(--ui-accent); white-space: nowrap; }
+    #templates-close {
+      background: none; border: none; cursor: pointer;
+      font-size: 18px; color: var(--ui-muted); line-height: 1; padding: 0 2px; transition: color .15s;
+    }
+    #templates-close:hover { color: var(--ui-accent); }
+
+    #templates-status {
+      font-size: 11px; color: var(--ui-muted);
+      padding: 6px 14px; border-bottom: 1px solid var(--ui-border);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    #templates-status-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #templates-refresh-btn {
+      font-size: 11px; padding: 2px 8px;
+      border: 1px solid var(--ui-border-strong); border-radius: 5px;
+      background: var(--ui-surface-3); color: var(--ui-muted); cursor: pointer; flex-shrink: 0;
+      transition: background .15s, color .15s, border-color .15s;
+    }
+    #templates-refresh-btn:hover { background: var(--ui-surface-hover); color: var(--ui-accent); border-color: var(--ui-accent); }
+
+    #templates-search {
+      width: 100%; padding: 7px 14px; font-size: 12px;
+      border: none; border-bottom: 1px solid var(--ui-border);
+      background: var(--ui-surface-3); color: var(--ui-text); outline: none; flex-shrink: 0;
+    }
+    #templates-search::placeholder { color: var(--ui-dim); }
+    #templates-category-wrap[hidden] { display: none; }
+
+    #templates-list {
+      flex: 1; overflow-y: auto; padding: 8px 6px;
+      scrollbar-width: thin; scrollbar-color: var(--ui-border-strong) transparent;
+      overflow-anchor: none;
+    }
+    #templates-list::-webkit-scrollbar { width: 4px; }
+    #templates-list::-webkit-scrollbar-thumb { background: var(--ui-border-strong); border-radius: 4px; }
+
+    .template-item {
+      margin-bottom: 10px; border: 1px solid var(--ui-border);
+      border-radius: 7px; overflow: hidden;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .template-item:hover, .template-item:focus-within {
+      border-color: var(--ui-accent);
+      box-shadow: 0 0 0 1px var(--ui-shadow);
+    }
+    .template-item-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 6px 8px; background: var(--ui-surface-3); gap: 6px;
+    }
+    .template-title-wrap {
+      display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0;
+    }
+    .template-name {
+      font-size: 12px; font-weight: 600; color: var(--ui-accent);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0;
+    }
+    .template-badge {
+      font-size: 9px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: 1px 6px; border-radius: 999px;
+      border: 1px solid var(--ui-border-strong); background: var(--ui-surface);
+      color: var(--ui-muted); flex-shrink: 0;
+    }
+    .template-desc {
+      padding: 5px 8px; font-size: 11px; line-height: 1.45;
+      color: var(--ui-muted); background: var(--ui-surface);
+      border-top: 1px solid var(--ui-border);
+    }
+    .template-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .template-copy-btn,
+    .template-insert-btn {
+      font-size: 10px; padding: 2px 9px;
+      border: 1px solid var(--ui-border-strong); border-radius: 4px;
+      background: var(--ui-surface); color: var(--ui-muted);
+      cursor: pointer; white-space: nowrap; transition: all .15s;
+    }
+    .template-insert-btn { color: var(--ui-text); font-weight: 600; }
+    .template-copy-btn:hover,
+    .template-insert-btn:hover {
+      background: var(--ui-surface-hover);
+      color: var(--ui-text);
+      border-color: var(--ui-accent);
+    }
+    .template-preview-wrap { background: rgb(29, 12, 49); border-top: 1px solid var(--ui-border); }
+    .template-preview-iframe {
+      width: 100%; border: none; display: block;
+      min-height: 44px; max-height: 220px;
+      background: rgb(29, 12, 49);
+      color-scheme: light;
+      opacity: 0;
+    }
+    .template-preview-iframe.is-ready { opacity: 1; }
+    .templates-empty {
+      padding: 14px 8px; font-size: 12px; line-height: 1.55; color: var(--ui-dim);
+    }
+    .templates-empty code {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 11px; color: var(--ui-accent);
+    }
 </style>
 </head>
 <body>
@@ -1448,7 +1592,8 @@ footer {
     <button class="tb-btn" id="insert-link-btn" title="Insert hyperlink" aria-label="Insert hyperlink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.07.07l1.86-1.86a5 5 0 0 0-7.07-7.07L10.8 5.2"></path><path d="M14 11a5 5 0 0 0-7.07-.07l-1.86 1.86a5 5 0 0 0 7.07 7.07l1.06-1.06"></path></svg></button>
   </div>
   <div class="tb-group toolbar-actions">
-    <button id="panel-toggle" title="Open CSS classes" aria-label="Open CSS classes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path></svg><span>Classes</span></button>
+    <button id="panel-toggle" title="Open CSS classes" aria-label="Open CSS classes" aria-controls="class-panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path></svg><span>Classes</span></button>
+    <button id="templates-toggle" type="button" title="Open bio templates" aria-label="Open bio templates" aria-controls="templates-panel" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18"></path><path d="M9 10v10"></path></svg><span>Templates</span></button>
     <button class="header-collapse-btn" id="header-collapse-btn" type="button" aria-label="Collapse header" aria-expanded="true" title="Collapse header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
   </div>
 </div>
@@ -1627,6 +1772,26 @@ footer {
       </select>
     </div>
   </div>
+
+  <div id="templates-panel" aria-label="Bio templates">
+    <div id="templates-header">
+      <h3>Templates</h3>
+      <button id="templates-close" type="button" aria-label="Close templates">×</button>
+    </div>
+    <div id="templates-status">
+      <span id="templates-status-text">Loading templates...</span>
+      <button id="templates-refresh-btn" type="button" title="Reload templates.js">↺ Reload</button>
+    </div>
+    <input id="templates-search" type="text" placeholder="Search templates..." aria-label="Search templates">
+    <div id="templates-category-wrap" class="class-filters" hidden>
+      <label for="templates-category">Filter by category
+        <select id="templates-category">
+          <option value="all">All categories</option>
+        </select>
+      </label>
+    </div>
+    <div id="templates-list"></div>
+  </div>
 </div>
 
 <div id="image-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.7);align-items:center;justify-content:center;">
@@ -1725,6 +1890,7 @@ footer {
   <span>Made and Maintained by <a href="https://puppy.uwu.ai/">Permanent</a></span>
 </footer>
 
+<script id="templates-data-script" src="templates.js"></script>
 <script>
 const CSS_URL = 'https://raw.githubusercontent.com/PuppyWasTaken/JAI-Bio-Builder/main/jai_site_stylesheet.css';
 
@@ -6740,6 +6906,7 @@ function setPreviewBg(color, key = backgroundKeyForColor(color)) {
   previewBgSelect.value = key;
   if (/^#[0-9a-f]{6}$/i.test(color)) bgCustomIn.value = color;
   updatePreview();
+  if (typeof refreshTemplatePreviews === 'function') refreshTemplatePreviews();
   saveDraft();
 }
 
@@ -7637,16 +7804,20 @@ fontSizeDisp.addEventListener('mousedown', () => {
   }
 });
 
+let suppressSelectionStatus = false;
+let suppressSelectionTimer = null;
 document.addEventListener('selectionchange', () => {
   const sel = window.getSelection();
   if (!sel || !sel.rangeCount) return;
   const range = sel.getRangeAt(0);
   if (richEditor.contains(range.commonAncestorContainer)) {
     savedRange = range.cloneRange();
-    const txt = savedRange.toString();
-    statusEl.textContent = txt
-      ? 'Selected: "' + txt.slice(0, 70) + (txt.length > 70 ? '…' : '') + '"'
-      : 'Cursor placed';
+    if (!suppressSelectionStatus) {
+      const txt = savedRange.toString();
+      statusEl.textContent = txt
+        ? 'Selected: "' + txt.slice(0, 70) + (txt.length > 70 ? '…' : '') + '"'
+        : 'Cursor placed';
+    }
     updateFontSizeDisplay();
   }
 });
@@ -8172,8 +8343,15 @@ function applyClass(className) {
 }
 
 
-document.getElementById('panel-toggle').addEventListener('click', () => classPanel.classList.toggle('open'));
-document.getElementById('panel-close').addEventListener('click',  () => classPanel.classList.remove('open'));
+const panelToggleBtn = document.getElementById('panel-toggle');
+function setClassPanelOpen(open) {
+  if (open && typeof setTemplatesPanelOpen === 'function') setTemplatesPanelOpen(false);
+  classPanel.classList.toggle('open', open);
+  panelToggleBtn.classList.toggle('active', open);
+  panelToggleBtn.setAttribute('aria-expanded', String(open));
+}
+panelToggleBtn.addEventListener('click', () => setClassPanelOpen(!classPanel.classList.contains('open')));
+document.getElementById('panel-close').addEventListener('click',  () => setClassPanelOpen(false));
 document.getElementById('refresh-btn').addEventListener('click',  loadCSS);
 
 classSearch.addEventListener('input', debouncedApplyTabFilter);
@@ -8586,6 +8764,7 @@ function applyLoadedCSS(css, sourceLabel) {
   updateFavCount();
   applyTabFilter();
   updatePreview();
+  if (typeof refreshTemplatePreviews === 'function') refreshTemplatePreviews();
 }
 
 function loadBundledCSS() {
@@ -8722,6 +8901,392 @@ document.getElementById('disclaimer-btn').addEventListener('click', openDisclaim
 document.getElementById('disclaimer-modal-x').addEventListener('click', closeDisclaimer);
 document.getElementById('disclaimer-close-btn').addEventListener('click', closeDisclaimer);
 disclaimerModal.addEventListener('click', e => { if (e.target === disclaimerModal) closeDisclaimer(); });
+
+const templatesPanel        = document.getElementById('templates-panel');
+const templatesToggleBtn    = document.getElementById('templates-toggle');
+const templatesCloseBtn     = document.getElementById('templates-close');
+const templatesStatusEl     = document.getElementById('templates-status-text');
+const templatesRefreshBtn   = document.getElementById('templates-refresh-btn');
+const templatesSearch       = document.getElementById('templates-search');
+const templatesCategoryWrap = document.getElementById('templates-category-wrap');
+const templatesCategory     = document.getElementById('templates-category');
+const templatesListEl       = document.getElementById('templates-list');
+
+let allTemplates = [];
+let templatesObserver = null;
+let templatesPreviewKey = '';
+
+function normalizeTemplateCode(rawCode) {
+  return String(rawCode ?? '').replace(/^\s*\n/, '').replace(/\n\s*$/, '');
+}
+
+function normalizeTemplates(raw) {
+  if (!Array.isArray(raw)) return [];
+  const results = [];
+  raw.forEach((entry, index) => {
+    if (!entry || typeof entry !== 'object') return;
+    const name = typeof entry.name === 'string' ? entry.name.trim() : '';
+    const codeRaw = typeof entry.code === 'string' ? entry.code : '';
+    if (!name || !codeRaw.trim()) return;
+    const category = typeof entry.category === 'string' ? entry.category.trim() : '';
+    const description = typeof entry.description === 'string' ? entry.description.trim() : '';
+    const codeDisplay = normalizeTemplateCode(codeRaw);
+    const cleanHTML = sanitizeHTML(compactHTML(codeRaw));
+    results.push({
+      id: index,
+      name,
+      category,
+      description,
+      code: codeRaw,
+      codeDisplay,
+      cleanHTML,
+      nameLower: name.toLowerCase(),
+      categoryLower: category.toLowerCase(),
+      descLower: description.toLowerCase(),
+      codeLower: codeDisplay.toLowerCase()
+    });
+  });
+  return results;
+}
+
+function getTemplatesObserver() {
+  if (!templatesObserver) {
+    templatesObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const iframe = entry.target;
+        if (!iframe.dataset.loaded) {
+          iframe.dataset.loaded = '1';
+          iframe.srcdoc = buildTemplatePreviewDoc(iframe.dataset.previewHtml || '');
+        }
+        templatesObserver.unobserve(iframe);
+      });
+    }, { root: templatesListEl, rootMargin: '400px 0px', threshold: 0.01 });
+  }
+  return templatesObserver;
+}
+
+function buildTemplatePreviewDoc(bodyHTML) {
+  return buildDoc(
+    bodyHTML,
+    `font-family:system-ui,sans-serif;font-size:13px;line-height:1.6;padding:10px 12px;background:${previewBg};color:${previewBg === '#ffffff' ? '#202024' : '#ffffff'};overflow-wrap:anywhere;`
+  );
+}
+
+function updateTemplateCategories() {
+  const prev = templatesCategory.value || 'all';
+  const categories = [...new Set(allTemplates.map(t => t.category).filter(Boolean))];
+  templatesCategory.replaceChildren();
+  const allOpt = document.createElement('option');
+  allOpt.value = 'all';
+  allOpt.textContent = 'All categories';
+  templatesCategory.appendChild(allOpt);
+  categories.forEach(cat => {
+    const opt = document.createElement('option');
+    opt.value = cat;
+    opt.textContent = cat;
+    templatesCategory.appendChild(opt);
+  });
+  templatesCategory.value = categories.includes(prev) ? prev : 'all';
+  templatesCategoryWrap.hidden = categories.length === 0;
+}
+
+async function copyTemplateCode(code, button) {
+  const originalLabel = 'Copy';
+  const showCopied = () => {
+    button.textContent = 'Copied!';
+    setTimeout(() => { button.textContent = originalLabel; }, 1500);
+  };
+  try {
+    if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(code);
+    showCopied();
+  } catch (e) {
+    openManualCopyModal(code);
+  }
+}
+
+function insertTemplate(tpl, button) {
+  const cleanHTML = sanitizeHTML(compactHTML(tpl.code));
+  const holder = document.createElement('template');
+  holder.innerHTML = cleanHTML;
+  const nodes = [...holder.content.childNodes];
+  if (!nodes.length) {
+    statusEl.textContent = `Template "${tpl.name}" has no insertable HTML`;
+    return;
+  }
+
+  pushUndo();
+  suppressSelectionStatus = true;
+  clearTimeout(suppressSelectionTimer);
+  suppressSelectionTimer = setTimeout(() => { suppressSelectionStatus = false; }, 150);
+
+  const hasBlock = nodes.some(isBlockish);
+  const frag = document.createDocumentFragment();
+  nodes.forEach(n => frag.appendChild(n));
+  const lastInserted = nodes[nodes.length - 1];
+
+  const hasValidRange = !!(savedRange && richEditor.contains(savedRange.commonAncestorContainer));
+
+  if (!hasBlock && hasValidRange) {
+    richEditor.focus();
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(savedRange.cloneRange());
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(frag);
+    const caret = document.createRange();
+    caret.setStartAfter(lastInserted);
+    caret.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(caret);
+    savedRange = caret.cloneRange();
+  } else if (hasBlock && hasValidRange) {
+    let topBlock = savedRange.endContainer;
+    if (topBlock.nodeType === 3) topBlock = topBlock.parentElement;
+    while (topBlock && topBlock.parentElement !== richEditor && topBlock !== richEditor) {
+      topBlock = topBlock.parentElement;
+    }
+    if (topBlock && topBlock !== richEditor) {
+      const isEmptyBlock = topBlock.nodeType === 1 && !topBlock.textContent.trim() && !topBlock.querySelector('img,hr');
+      if (isEmptyBlock) topBlock.replaceWith(frag);
+      else topBlock.after(frag);
+    } else {
+      richEditor.appendChild(frag);
+    }
+    richEditor.focus();
+    const caret = document.createRange();
+    if (lastInserted.nodeType === 1 && lastInserted.tagName !== 'HR' && lastInserted.tagName !== 'IMG') {
+      caret.selectNodeContents(lastInserted);
+      caret.collapse(false);
+    } else {
+      caret.setStartAfter(lastInserted);
+      caret.collapse(true);
+    }
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(caret);
+    savedRange = caret.cloneRange();
+  } else {
+    richEditor.appendChild(frag);
+    richEditor.focus();
+    const caret = document.createRange();
+    if (lastInserted.nodeType === 1 && lastInserted.tagName !== 'HR' && lastInserted.tagName !== 'IMG') {
+      caret.selectNodeContents(lastInserted);
+      caret.collapse(false);
+    } else {
+      caret.setStartAfter(lastInserted);
+      caret.collapse(true);
+    }
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(caret);
+    savedRange = caret.cloneRange();
+  }
+
+  if (lastInserted.nodeType === 1 && typeof lastInserted.scrollIntoView === 'function') {
+    lastInserted.scrollIntoView({ block: 'nearest' });
+  }
+
+  normalizeEditorContent();
+  syncOutput();
+  saveSelection();
+  statusEl.textContent = `Inserted template "${tpl.name}"`;
+
+  if (button) {
+    button.textContent = 'Inserted!';
+    setTimeout(() => { button.textContent = 'Insert'; }, 1400);
+  }
+}
+
+function buildTemplateCard(tpl) {
+  const item = document.createElement('div');
+  item.className = 'template-item';
+
+  const header = document.createElement('div');
+  header.className = 'template-item-header';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'template-title-wrap';
+
+  const nameEl = document.createElement('span');
+  nameEl.className = 'template-name';
+  nameEl.title = tpl.name;
+  nameEl.textContent = tpl.name;
+  titleWrap.appendChild(nameEl);
+
+  if (tpl.category) {
+    const badge = document.createElement('span');
+    badge.className = 'template-badge';
+    badge.textContent = tpl.category;
+    titleWrap.appendChild(badge);
+  }
+
+  const actions = document.createElement('div');
+  actions.className = 'template-actions';
+
+  const copyBtn = document.createElement('button');
+  copyBtn.type = 'button';
+  copyBtn.className = 'template-copy-btn';
+  copyBtn.textContent = 'Copy';
+  copyBtn.title = 'Copy template HTML';
+  copyBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    copyTemplateCode(tpl.codeDisplay, copyBtn);
+  });
+
+  const insertBtn = document.createElement('button');
+  insertBtn.type = 'button';
+  insertBtn.className = 'template-insert-btn';
+  insertBtn.textContent = 'Insert';
+  insertBtn.title = 'Insert template into bio';
+  insertBtn.addEventListener('mousedown', e => e.preventDefault());
+  insertBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    insertTemplate(tpl, insertBtn);
+  });
+
+  actions.appendChild(copyBtn);
+  actions.appendChild(insertBtn);
+  header.appendChild(titleWrap);
+  header.appendChild(actions);
+  item.appendChild(header);
+
+  if (tpl.description) {
+    const desc = document.createElement('div');
+    desc.className = 'template-desc';
+    desc.textContent = tpl.description;
+    item.appendChild(desc);
+  }
+
+  const previewWrap = document.createElement('div');
+  previewWrap.className = 'template-preview-wrap';
+  previewWrap.style.background = previewBg;
+
+  const iframe = document.createElement('iframe');
+  iframe.className = 'template-preview-iframe';
+  iframe.setAttribute('sandbox', 'allow-same-origin');
+  iframe.setAttribute('referrerpolicy', 'no-referrer');
+  iframe.title = tpl.name + ' preview';
+  iframe.dataset.previewHtml = tpl.cleanHTML;
+  iframe.addEventListener('load', () => {
+    fitPreviewIframe(iframe);
+    let isPreviewDoc = false;
+    try { isPreviewDoc = iframe.contentDocument.URL === 'about:srcdoc'; } catch (e) { isPreviewDoc = !!iframe.dataset.loaded; }
+    if (!isPreviewDoc) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => iframe.classList.add('is-ready')));
+  });
+  previewWrap.appendChild(iframe);
+  item.appendChild(previewWrap);
+
+  const details = document.createElement('details');
+  details.className = 'class-css-details';
+  const summary = document.createElement('summary');
+  summary.textContent = 'View HTML';
+  const pre = document.createElement('pre');
+  pre.textContent = tpl.codeDisplay;
+  details.appendChild(summary);
+  details.appendChild(pre);
+  item.appendChild(details);
+
+  return { item, iframe };
+}
+
+function renderTemplatesList() {
+  if (templatesObserver) templatesObserver.disconnect();
+  templatesListEl.replaceChildren();
+  templatesPreviewKey = cssVersion + '|' + previewBg;
+
+  const q = templatesSearch.value.trim().toLowerCase();
+  const cat = templatesCategory.value;
+  const filtered = allTemplates.filter(tpl =>
+    (cat === 'all' || tpl.category === cat) &&
+    (!q || tpl.nameLower.includes(q) || tpl.descLower.includes(q) || tpl.categoryLower.includes(q) || tpl.codeLower.includes(q))
+  );
+
+  if (!filtered.length) {
+    const empty = document.createElement('div');
+    empty.className = 'templates-empty';
+    empty.innerHTML = allTemplates.length
+      ? 'No templates match your search or category filter.'
+      : 'No templates added yet. Add entries to <code>templates.js</code> and click <strong>Reload</strong>.';
+    templatesListEl.appendChild(empty);
+    return;
+  }
+
+  const observer = getTemplatesObserver();
+  const frag = document.createDocumentFragment();
+  filtered.forEach(tpl => {
+    const { item, iframe } = buildTemplateCard(tpl);
+    frag.appendChild(item);
+    observer.observe(iframe);
+  });
+  templatesListEl.appendChild(frag);
+}
+
+function refreshTemplatePreviews() {
+  if (!templatesPanel.classList.contains('open')) return;
+  const nextKey = cssVersion + '|' + previewBg;
+  if (nextKey !== templatesPreviewKey) renderTemplatesList();
+}
+
+function applyLoadedTemplates(rawList, sourceLabel) {
+  allTemplates = normalizeTemplates(rawList);
+  const count = allTemplates.length;
+  templatesStatusEl.innerHTML = count
+    ? `<span style="color:var(--ui-accent)">${count} template${count === 1 ? '' : 's'} loaded (${sourceLabel})</span>`
+    : `<span style="color:var(--ui-muted)">No templates in ${sourceLabel}</span>`;
+  updateTemplateCategories();
+  renderTemplatesList();
+}
+
+function reloadTemplates() {
+  templatesStatusEl.innerHTML = '<span class="spinner"></span> Reloading templates.js...';
+  const prevTemplates = window.JAI_BIO_TEMPLATES;
+  const existing = document.getElementById('templates-data-script');
+  if (existing) existing.remove();
+  const script = document.createElement('script');
+  script.id = 'templates-data-script';
+  script.src = 'templates.js?t=' + Date.now();
+  script.onload = () => {
+    applyLoadedTemplates(window.JAI_BIO_TEMPLATES, 'templates.js');
+  };
+  script.onerror = () => {
+    window.JAI_BIO_TEMPLATES = prevTemplates;
+    const count = allTemplates.length;
+    templatesStatusEl.innerHTML = count
+      ? `<span style="color:#f87171">Reload failed — keeping ${count} loaded template${count === 1 ? '' : 's'}</span>`
+      : '<span style="color:#f87171">Could not load templates.js</span>';
+  };
+  document.head.appendChild(script);
+}
+
+function setTemplatesPanelOpen(open) {
+  if (open) setClassPanelOpen(false);
+  templatesPanel.classList.toggle('open', open);
+  templatesToggleBtn.classList.toggle('active', open);
+  templatesToggleBtn.setAttribute('aria-expanded', String(open));
+  if (open) refreshTemplatePreviews();
+}
+
+templatesToggleBtn.addEventListener('click', () => setTemplatesPanelOpen(!templatesPanel.classList.contains('open')));
+templatesCloseBtn.addEventListener('click', () => setTemplatesPanelOpen(false));
+templatesRefreshBtn.addEventListener('click', reloadTemplates);
+templatesSearch.addEventListener('input', debounce(renderTemplatesList, 150));
+templatesCategory.addEventListener('change', renderTemplatesList);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && palettePanel.hidden && templatesPanel.classList.contains('open')) {
+    setTemplatesPanelOpen(false);
+  }
+});
+
+if (Array.isArray(window.JAI_BIO_TEMPLATES)) {
+  applyLoadedTemplates(window.JAI_BIO_TEMPLATES, 'templates.js');
+} else {
+  templatesStatusEl.innerHTML = '<span style="color:#f87171">Could not load templates.js</span>';
+  renderTemplatesList();
+}
 
 checkForDraft();
 </script>
