@@ -31,17 +31,6 @@ img {
     }
     #topbar h1 { font-size: 15px; font-weight: 700; letter-spacing: .04em; color: #75845c; text-transform:uppercase;font-family:monospace; text-align: center;}
     #topbar span { font-size: 11px; color: #b0b7bf; }
-
-    #toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 16px;
-      background: #161208;
-      border-bottom: 1px solid #2e2a1a;
-      flex-shrink: 0;
-    }
     .tb-group {
       display: flex;
       align-items: center;
@@ -1187,11 +1176,13 @@ footer {
       gap: 6px;
       padding: 6px 10px;
       background: var(--ui-surface);
+      border-bottom: 1px solid;
       border-bottom-color: var(--ui-border);
       box-shadow: 0 1px 0 rgba(0,0,0,.08);
       overflow-x: auto;
       scrollbar-width: thin;
-      flex-wrap: nowrap;
+      flex-wrap: wrap;
+      flex-shrink: 0;
     }
 
     .tb-group {
