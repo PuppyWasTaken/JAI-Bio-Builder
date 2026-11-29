@@ -73,5 +73,58 @@ window.JAI_BIO_TEMPLATES = [
     <a class="_quickScheduleButton_1s17f_940" href="3">Tag/Link 3</a>
 </p>
 `
-  }
+  },
+  {
+    name: 'Text & Picture',
+    categories: ['Text Containers', 'Gallery'],
+    description: 'Text with a picture next to it.',
+    code: `
+<p class="_iosSettingItem_1s17f_46">
+some text goes here if you want
+  <a class="_box1Desktop_lts0u_33" href="1"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"> </a>
+</p>
+`
+  },
+  {
+    name: 'Link or Tag Buttons',
+    category: 'Buttons',
+    description: 'White bordered, small tag or link buttons',
+    code: `
+<p style="text-align:center;">
+  <a class="_tagMd_19u64_92" href="1"><span style="color: rgb(255, 255, 255);">Tag 1</span></a>
+  <a class="_tagMd_19u64_92" href="2"><span style="color: rgb(255, 255, 255);">Tag 2</span></a>
+  <a class="_tagMd_19u64_92" href="3"><span style="color: rgb(255, 255, 255);">Tag 3</span></a>
+  <a class="_tagMd_19u64_92" href="4"><span style="color: rgb(255, 255, 255);">Tag 4</span></a>
+</p>
+`
+  },
+  {
+    name: 'Link or Tag Buttons',
+    category: 'Buttons',
+    description: 'Purple bordered, semi-transparent purple tag or link buttons',
+    code: `
+<p class="_headerRow_oulj1_17">
+  <a class="_bonus_1pa8q_480" href="1"><span style="color: rgb(255, 255, 255);">Tag 1</span></a>
+  <a class="_bonus_1pa8q_480" href="2"><span style="color: rgb(255, 255, 255);">Tag 2</span></a>
+  <a class="_bonus_1pa8q_480" href="3"><span style="color: rgb(255, 255, 255);">Tag 3</span></a>
+  <a class="_bonus_1pa8q_480" href="4"><span style="color: rgb(255, 255, 255);">Tag 4</span></a>
+</p>
+`
+  },
+  {
+    name: 'Dark Separated Text',
+    category: 'Text Containers',
+    description: 'Dark background with text on either end.',
+    code: `
+<p class="_created_1ls15_6 _iosStatusLine_1s17f_223"><strong>Title</strong>Description</p>
+`
+  },
+  {
+    name: 'Dark Separated Text & Button',
+    categories: ['Text Containers','Buttons'],
+    description: 'Dark background with text on one end, a link or tag on the other end.',
+    code: `
+<p class="div _iosStatusSection_1s17f_208 _iosStatusLine_1s17f_223">Title <a class="div Btn2-purple pp-pg-total" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link</span></a></p>
+`
+  }  
 ];
