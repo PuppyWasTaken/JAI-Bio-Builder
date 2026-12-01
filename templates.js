@@ -126,5 +126,151 @@ some text goes here if you want
     code: `
 <p class="div _iosStatusSection_1s17f_208 _iosStatusLine_1s17f_223">Title <a class="div Btn2-purple pp-pg-total" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link</span></a></p>
 `
-  }  
+  },
+  {
+    name: 'Dark Inset Panel',
+    category: 'Text Containers',
+    description: 'A simple dark panel with a subtle border and rounded corners.',
+    code: `
+  <p class="_iosStatusSection_1s17f_208">
+    <span style="color:#f786f4;font-size:1.1em">ABOUT</span>
+    <br>
+    Write your character description here.
+  </p>
+  `
+  },
+  {
+    name: 'Section Heading & Description',
+    category: 'Text Containers',
+    description: 'A heading separated from its body text.',
+    code: `
+  <p class="_iosStatusSection_1s17f_208">
+    <span style="color:#f786f4;font-size:1.15em">01 | PERSONALITY</span>
+    <br>
+    <span style="color:#ffffff80;font-size:0.8em">A LITTLE ABOUT THE CHARACTER</span>
+    <br><br>
+    Your text goes here. Describe personality, mannerisms,
+    habits, likes, dislikes, and other details.
+  </p>
+  `
+  },
+  {
+  name: 'Red Content Warning Panel',
+  category: 'Text Containers',
+  description: 'A red-tinted alert box suitable for content warnings or disclaimers.',
+  code: `
+<p class="_moderationBlock_1s17f_320 _moderationReason_1s17f_405">
+  <span style="color:#f87171;font-size:0.75em">⚠ CONTENT WARNING</span>
+  This character contains mature themes, violence, manipulation, and potentially disturbing subject
+  matter.
+</p>
+`
+},
+{
+  name: 'Button With Subtitle',
+  category: ['Buttons', 'Text Containers'],
+  description: 'A linked panel with a title and smaller subtitle.',
+  code: `
+<a href="1" class="_banner_yzyhy_17">
+  <span>
+    <span style="color:#ffffff;font-size:0.95em">✦ Character Lore</span>
+    <br>
+    <span style="color:#ffffff80;font-size:0.75em">Read the full backstory here.</span>
+  </span>
+</a>
+`
+},
+{
+  name: 'Image & Text',
+  categories: ['Gallery', 'Text Containers'],
+  description: 'A profile-style image followed by descriptive text.',
+  code: `
+<p class="_iosSettingItem_1s17f_46">
+    <a class="_box1Desktop_lts0u_33" href="1"> <img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"> </a><br>
+  <br>
+  <span style="color:#f786f4;font-size:1.1em">THE CHARACTER</span><br>
+  A short description of the character, their history, or the image itself.
+</p>
+`
+},
+{
+  name: 'Gothic Character Dossier',
+  categories: ['Text Containers', 'Buttons'],
+  description: 'A dark dossier-inspired character information panel.',
+  code: `
+<p class="_iosStatusSection_1s17f_208">
+  <span style="color:#d4af37;font-size:0.7em">ARCHIVE / CLASSIFIED DOCUMENT</span>
+  <br><br>
+  <span style="color:#f87171;font-size:1.3em">SUBJECT: UNKNOWN</span>
+  <br>
+  <span style="color:#ffffff60;font-size:0.75em">FILE NO. 0001 / X</span>
+  <br><br>
+  <span style="color:#ffffff">Classification:</span> X
+  <br>
+  <span style="color:#ffffff">Threat level:</span> X
+  <br>
+  <span style="color:#ffffff">Last sighting:</span> X
+  <br><br>
+  <a href="1" class="Btn2-purple">
+    <span style="color:#d4af37">ACCESS FULL REPORT ↗</span>
+  </a>
+</p>
+`
+},
+{
+  name: 'Retro Terminal',
+  category: 'Text Containers',
+  description: 'A green terminal-inspired character information box.',
+  code: `
+<p class="_iosStatusSection_1s17f_208">
+  <span style="color:#92ff77;font-size:0.8em">SYSTEM INITIALIZED...</span>
+  <br><br>
+  <span style="color:#92ff77">></span> USER PROFILE LOADED
+  <br>
+  <span style="color:#92ff77">></span> ID: 0001
+  <br>
+  <span style="color:#92ff77">></span> STATUS: OPERATIONAL
+  <br>
+  <span style="color:#92ff77">></span> CONNECTION: ESTABLISHED
+  <br><br>
+  <span style="color:#ffffff50;font-size:0.7em">END OF TRANSMISSION_</span>
+</p>
+`
+},
+{
+  name: 'Character Quote',
+  category: 'Text Containers',
+  description: 'A simple quote panel with attribution.',
+  code: `
+<p class="_iosStatusSection_1s17f_208" style="text-align:center">
+  <span style="color:#f9a4f7;font-size:1.4em">“</span>
+  <br>
+  <span style="color:#ffffff;font-size:1.05em">
+    SOME QUOTE
+  </span><br>
+<span style="color:#f9a4f7;font-size:1.4em">“</span>
+  <br>
+  <span style="color:#ffffff60;font-size:0.75em">— CHAR</span>
+</p>
+`
+},
+{
+  name: 'Author Notes',
+  categories: ['Text Containers', 'Buttons'],
+  description: 'A compact author note with a link to additional information.',
+  code: `
+<p class="_banner_9abgu_1">
+  <span style="color:#f9a4f7">✦</span>
+  <span>
+    <span style="color:#f9a4f7;font-size:0.85em">A NOTE FROM THE AUTHOR</span>
+    <br>
+    Thank you for checking out this character! Please see the link below for more on this series.
+    <br><br>
+    <a href="1" class="_button_1tlzn_27">
+      <span style="color:#f9a4f7">LINK ↗</span>
+    </a>
+  </span>
+</p>
+`
+}
 ];
