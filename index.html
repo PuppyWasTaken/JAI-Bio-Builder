@@ -119,16 +119,7 @@ img {
       flex-shrink: 0; display: flex; align-items: center; justify-content: space-between;
     }
 
-    #rich-editor {
-      flex: 1; padding: 20px 24px;
-      overflow-y: auto; outline: none;
-      font-size: 15px; line-height: 1.75;
-      color: #d8d3b3; background: #0e0c09;
-      white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
-    }
-    #rich-editor p { margin-bottom: 8px; }
-    #rich-editor::-webkit-scrollbar { width: 4px; }
-    #rich-editor::-webkit-scrollbar-thumb { background: #3a3420; border-radius: 4px; }
+    #rich-editor-frame { display: block; flex: 1; width: 100%; min-height: 0; border: 0; }
 
     #html-pane {
       display: flex;
@@ -330,6 +321,34 @@ img {
     .panel-tab:last-child { border-right: none; }
     .panel-tab:hover:not(.active) { background: #1c1609; color: #d8d3b3; }
     .panel-tab.active { background: #130f08; color: #75845c; box-shadow: inset 0 -2px 0 #75845c; }
+
+    #class-panel.show-custom > :is(#panel-status, #class-search, .class-filters, .sample-controls, #class-list, #class-pagination) { display: none; }
+    #custom-classes:not([hidden]) { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+    #custom-classes-toolbar { padding: 10px; border-bottom: 1px solid var(--ui-border); }
+    #custom-class-list { flex: 1; overflow: auto; padding: 6px; }
+    #custom-class-list > p { padding: 8px 4px; }
+    .custom-class-kind { font: 10px system-ui, sans-serif; color: var(--ui-muted); }
+    .custom-class-card-preview { display: block; width: 100%; height: 100px; border: 0; border-top: 1px solid var(--ui-border); }
+    #custom-class-dialog {
+      margin: auto; width: min(540px, calc(100vw - 24px)); max-height: calc(100vh - 24px);
+      padding: 16px; border: 1px solid var(--ui-border-strong); border-radius: 10px;
+      background: var(--ui-panel); color: var(--ui-text); overflow: auto;
+    }
+    #custom-class-dialog::backdrop { background: rgb(0 0 0 / .65); }
+    #custom-class-form { display: grid; gap: 10px; }
+    #custom-class-form h2 { font-size: 16px; }
+    .custom-class-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+    #custom-class-form label { display: grid; gap: 4px; font-size: 12px; }
+    #custom-class-form :is(input, select, textarea) {
+      width: 100%; min-width: 0; padding: 6px 8px; border-radius: 5px;
+      border: 1px solid var(--ui-border-strong); background: var(--ui-input); color: var(--ui-text);
+    }
+    #custom-class-code { min-height: 100px; resize: vertical; font: 12px/1.5 monospace; }
+    .custom-class-note { color: var(--ui-muted); font-size: 12px; }
+    #custom-class-preview { display: block; width: 100%; height: 128px; border: 1px solid var(--ui-border); border-radius: 5px; }
+    #custom-class-message, #custom-class-list-message { color: var(--ui-text); font-size: 12px; }
+    #custom-class-list-message:not(:empty) { padding: 0 10px 8px; }
+    .custom-class-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
 
     .fav-btn {
       background: none; border: none; cursor: pointer;
@@ -835,7 +854,7 @@ footer {
     #class-panel,
     #status,
     .pane-label,
-    #rich-editor,
+    #rich-editor-frame,
     #preview-background,
     #preview-bg-custom,
     #color-swatch,
@@ -904,7 +923,7 @@ footer {
     #status,
     #class-pagination,
     .sample-controls { background: var(--ui-surface); border-color: var(--ui-border); color: var(--ui-muted); }
-    #rich-editor,
+    #rich-editor-frame,
     #source-editor { background: var(--ui-bg); color: var(--ui-text); }
     #source-editor { scrollbar-color: var(--ui-border-strong) transparent; }
     #beautify-html-btn.active { color: var(--ui-accent); border-color: var(--ui-accent); }
@@ -1372,14 +1391,14 @@ footer {
     /* Numbered source editor with visual wrapping only. */
     #html-pane > .pane-label { flex-wrap: wrap; gap: 6px; }
     .html-output-actions { flex-wrap: wrap; }
-    #jump-section-btn, #autocomplete-html-btn {
+    #jump-section-btn, #autocomplete-html-btn, #inline-styling-btn {
       font-size: 10px; padding: 2px 8px; border-radius: 4px;
       border: 1px solid var(--ui-border-strong); background: var(--ui-surface-3);
       color: var(--ui-text); cursor: pointer; white-space: nowrap;
     }
-    #jump-section-btn:hover, #autocomplete-html-btn:hover { background: var(--ui-surface-hover); border-color: var(--ui-accent); }
-    #autocomplete-html-btn[aria-pressed="true"] { color: var(--ui-accent); border-color: var(--ui-accent); }
-    #jump-section-btn:focus-visible, #autocomplete-html-btn:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
+    #jump-section-btn:hover, #autocomplete-html-btn:hover, #inline-styling-btn:hover { background: var(--ui-surface-hover); border-color: var(--ui-accent); }
+    #autocomplete-html-btn[aria-pressed="true"], #inline-styling-btn[aria-pressed="true"] { color: var(--ui-accent); border-color: var(--ui-accent); }
+    #jump-section-btn:focus-visible, #autocomplete-html-btn:focus-visible, #inline-styling-btn:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 2px; }
     #source-shell { display: flex; flex: 1; min-height: 0; overflow: hidden; background: var(--ui-bg); }
     #source-gutter {
       flex: 0 0 auto; min-width: 38px; padding: 14px 8px 32px; overflow: hidden;
@@ -1388,6 +1407,24 @@ footer {
       text-align: right; user-select: none;
     }
     #source-gutter .linked-line { color: var(--ui-accent); font-weight: bold; background: var(--ui-shadow); }
+    .source-gutter-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 4px; }
+    .source-gutter-row > span { margin-left: auto; }
+    .source-warning-icon {
+      flex: none; width: 16px; height: 18px; padding: 0; border: 0; background: transparent;
+      color: var(--ui-text); font: bold 14px/18px system-ui, sans-serif; cursor: help;
+    }
+    .source-warning-icon:focus-visible { outline: 1px solid var(--ui-accent); outline-offset: -1px; }
+    #source-warning-layer { position: absolute; inset: 0; pointer-events: none; }
+    .source-warning-line {
+      position: absolute; left: 0; right: 0; border-left: 2px solid #e59c32;
+      background: color-mix(in srgb, #e59c32 20%, transparent);
+    }
+    #source-warning-tooltip {
+      position: fixed; z-index: 10020; max-width: min(330px, calc(100vw - 16px));
+      padding: 7px 9px; border: 1px solid var(--ui-border-strong); border-radius: 5px;
+      background: var(--ui-surface-3); color: var(--ui-text); box-shadow: 0 2px 8px #0004;
+      font: 12px/1.45 system-ui, sans-serif; white-space: pre-line; overflow-wrap: anywhere;
+    }
     #source-viewport { position: relative; flex: 1; min-width: 0; overflow: hidden; overflow: clip; }
     #source-editor, #source-measure {
       font: 11px/18px 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
@@ -1689,9 +1726,15 @@ footer {
 
     <div id="editor-pane">
       <div class="pane-label">Edit</div>
-      <div id="rich-editor" contenteditable="true" spellcheck="true">
-        <p>Start typing your bio here. <strong>Select any text</strong> to apply formatting, colors, font sizes, alignment, or CSS classes using the toolbar above.</p>
-      </div>
+      <iframe id="rich-editor-frame" title="Rich text editor" sandbox="allow-same-origin" referrerpolicy="no-referrer" srcdoc="<!doctype html><html lang='en'><head><meta charset='utf-8'><style>
+        *,*::before,*::after{box-sizing:border-box}
+        html,body{height:100%;margin:0}
+        #rich-editor{min-height:100%;padding:20px 24px;outline:none;font:15px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+        #rich-editor p{margin:0 0 8px}
+        img{max-width:100%}
+        ::-webkit-scrollbar{width:4px}
+        ::-webkit-scrollbar-thumb{background:#3a3420;border-radius:4px}
+      </style></head><body><div id='rich-editor' contenteditable='true' spellcheck='true' aria-label='Edit bio'><p>Start typing your bio here. <strong>Select any text</strong> to apply formatting, colors, font sizes, alignment, or CSS classes using the toolbar above.</p></div></body></html>"></iframe>
       <div id="status">Select text to apply formatting</div>
       <div id="autosave-indicator" style="font-size:11px;color:#6a6a5a;padding:4px 16px;flex-shrink:0;"></div>
     </div>
@@ -1702,17 +1745,19 @@ footer {
       <div class="pane-label">
         HTML Output <span style="font-size:9px;color:#75845c;font-weight:400;text-transform:none;letter-spacing:0">(editable)</span>
         <span class="html-output-actions">
-          <button id="beautify-html-btn" type="button" class="active" aria-pressed="true" title="Indent and space out the HTML output (doesn't change how it renders)">Beautify</button>
+          <button id="beautify-html-btn" type="button" aria-pressed="false" title="Indent and space out the HTML output">Beautify</button>
           <button id="jump-section-btn" type="button" title="Select text or place the caret in Edit, then jump to its HTML">Jump to Section</button>
           <button id="autocomplete-html-btn" type="button" aria-pressed="true" title="Automatically insert closing HTML tags while typing">Auto-close: On</button>
+          <button id="inline-styling-btn" type="button" aria-pressed="true" title="Convert user CSS to inline styles when copying or downloading HTML">Inline Style: On</button>
           <button id="copy-html-btn">Copy</button>
           <button id="download-html-btn" title="Download HTML output">Download</button>
         </span>
       </div>
       <div id="source-shell">
-        <div id="source-gutter" aria-hidden="true"></div>
+        <div id="source-gutter"></div>
         <div id="source-viewport">
           <div id="source-line-highlight" hidden></div>
+          <div id="source-warning-layer" aria-hidden="true"></div>
           <div id="source-measure" aria-hidden="true"></div>
           <textarea id="source-editor" spellcheck="false" wrap="soft" aria-label="Editable HTML source"></textarea>
         </div>
@@ -1740,7 +1785,7 @@ footer {
           <input type="color" id="preview-bg-custom" value="#1d0c31" title="Custom preview background">
         </div>
       </div>
-      <iframe id="preview-frame" title="Live preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <iframe id="preview-frame" title="Live preview" sandbox referrerpolicy="no-referrer"></iframe>
     </div>
 
     <div id="row-resize" class="resize-handle" role="separator" tabindex="0" aria-label="Resize preview height" aria-orientation="horizontal" aria-valuemin="25" aria-valuemax="75" aria-valuenow="55"></div>
@@ -1753,8 +1798,9 @@ footer {
       <button id="panel-close">×</button>
     </div>
     <div id="panel-tabs">
-      <button class="panel-tab active" data-tab="all">All Classes</button>
-      <button class="panel-tab" data-tab="favorites">★ Favorites <span id="fav-count">(0)</span></button>
+      <button class="panel-tab active" data-tab="all" aria-pressed="true">All Classes</button>
+      <button class="panel-tab" data-tab="favorites" aria-pressed="false">★ Favorites <span id="fav-count">(0)</span></button>
+      <button class="panel-tab" data-tab="custom" aria-pressed="false" aria-controls="custom-classes">Custom Classes</button>
     </div>
     <div id="panel-status">
       <span id="panel-status-text" style="display:flex;align-items:center;gap:6px">
@@ -1822,6 +1868,13 @@ footer {
         <option value="100">100 / page</option>
       </select>
     </div>
+    <section id="custom-classes" aria-label="Custom classes" hidden>
+      <div id="custom-classes-toolbar">
+        <button id="custom-class-add" class="tb-btn" type="button" title="Create a new custom class" aria-label="Create a new custom class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+      <div id="custom-class-list"></div>
+      <p id="custom-class-list-message" role="status"></p>
+    </section>
   </div>
 
   <div id="templates-panel" aria-label="Bio templates">
@@ -1940,6 +1993,31 @@ footer {
   <span class="dot"></span>
   <span>Made and Maintained by <a href="https://puppy.uwu.ai/">Permanent</a></span>
 </footer>
+
+<dialog id="custom-class-dialog" aria-labelledby="custom-class-title">
+  <form id="custom-class-form">
+    <h2 id="custom-class-title">Create a new custom class</h2>
+    <div class="custom-class-fields">
+      <label><span id="custom-class-name-label">Class name</span>
+        <input id="custom-class-name" maxlength="80" required autofocus>
+      </label>
+      <label>Code type
+        <select id="custom-class-type"><option value="css">CSS</option><option value="html">HTML</option></select>
+      </label>
+    </div>
+    <label><span id="custom-class-code-label">CSS code</span>
+      <textarea id="custom-class-code" required spellcheck="false" aria-describedby="custom-class-hint"></textarea>
+    </label>
+    <p id="custom-class-hint" class="custom-class-note"></p>
+    <p class="custom-class-note">Live preview · <span id="custom-class-background"></span></p>
+    <iframe id="custom-class-preview" title="Custom class live preview" sandbox referrerpolicy="no-referrer"></iframe>
+    <p id="custom-class-message" role="status" hidden></p>
+    <div class="custom-class-dialog-actions">
+      <button id="custom-class-cancel" class="tb-btn" type="button" title="Cancel" aria-label="Cancel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+      <button class="tb-btn" type="submit" title="Save custom class" aria-label="Save custom class"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button>
+    </div>
+  </form>
+</dialog>
 
 <script id="templates-data-script" src="templates.js"></script>
 <script>
@@ -6470,7 +6548,27 @@ textarea{resize:vertical}
 @keyframes stopgenerate{0%{border-width:2px;transform:scale(.9)}50%{border-width:4px;transform:scale(1.1)}to{border-width:2px;transform:scale(.9)}}
 @keyframes _tapSplash_xi1tg_1{0%{opacity:.5;transform:scale(0)}to{opacity:0;transform:scale(2)}}`;
 
-const richEditor   = document.getElementById('rich-editor');
+// Allow the builder to edit the iframe DOM, but never run scripts from the markup.
+const richEditorFrame = document.getElementById('rich-editor-frame');
+function initBuilder() {
+const editorDoc = richEditorFrame.contentDocument;
+const richEditor = editorDoc?.getElementById('rich-editor');
+if (!richEditor) return;
+richEditorFrame.removeEventListener('load', initBuilder);
+const editorWindow = editorDoc.defaultView;
+
+// An editable link should not navigate away from the editor document.
+function preventEditorLinkNavigation(event) {
+  if (event.target.closest?.('a[href], area[href], a[*|href]')) event.preventDefault();
+}
+richEditor.addEventListener('click', preventEditorLinkNavigation);
+richEditor.addEventListener('auxclick', preventEditorLinkNavigation);
+richEditor.addEventListener('dragover', event => {
+  if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+});
+richEditor.addEventListener('drop', event => {
+  if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+});
 const sourceEditor = document.getElementById('source-editor');
 const previewFrame = document.getElementById('preview-frame');
 const statusEl     = document.getElementById('status');
@@ -6493,6 +6591,9 @@ const BUILDER_THEMES = new Set(['brown', 'midnight', 'cream', 'white', 'green-pi
 function applyTheme(theme, persist = true) {
   const nextTheme = BUILDER_THEMES.has(theme) ? theme : 'brown';
   document.body.dataset.theme = nextTheme;
+  const frameStyle = getComputedStyle(richEditorFrame);
+  editorDoc.body.style.backgroundColor = frameStyle.backgroundColor;
+  editorDoc.body.style.color = frameStyle.color;
   if (themeSelect) themeSelect.value = nextTheme;
   if (persist) {
     try { localStorage.setItem(THEME_KEY, nextTheme); } catch (e) {}
@@ -6545,7 +6646,7 @@ previewFrame.style.background = previewBg;
 const FAV_KEY = 'jaiBioBuilder_favClasses';
 let favClasses = new Set();
 try { favClasses = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || '[]')); } catch(e) {}
-let activeTab = 'all'; // 'all' | 'favorites'
+let activeTab = 'all';
 
 function saveFavorites() {
   try { localStorage.setItem(FAV_KEY, JSON.stringify([...favClasses])); } catch(e) {}
@@ -6597,7 +6698,7 @@ function recomputeFilteredClasses() {
   }
 }
 function applyTabFilter() {
-
+  if (activeTab === 'custom') return;
   recomputeFilteredClasses();
   currentPage = 1;
   renderPage();
@@ -7464,47 +7565,6 @@ function isSafeURL(value, imageContext) {
   } catch (e) { return false; }
 }
 
-function sanitizeHTML(html) {
-  const template = document.createElement('template');
-  template.innerHTML = html;
-  const allowedTags = new Set(['a','b','strong','i','em','u','s','strike','span','p','div','br','img','mark','sub','sup','small','blockquote','ul','ol','li','h1','h2','h3','h4','h5','h6','code','pre','hr']);
-  const allowedAttrs = new Set(['class','id','style','title','href','target','rel','src','alt','width','height']);
-  const blockSel = 'p,div,ul,ol,li,blockquote,h1,h2,h3,h4,h5,h6,hr,pre';
-  function visit(parent) {
-    for (let el of [...parent.children]) {
-      let tag = el.tagName.toLowerCase();
-      if (!allowedTags.has(tag)) {
-        visit(el);
-        el.replaceWith(...el.childNodes);
-        continue;
-      }
-      visit(el);
-      if (tag === 'div') {
-        if (el.querySelector(blockSel)) {
-          el.replaceWith(...el.childNodes);
-          continue;
-        }
-        const p = document.createElement('p');
-        for (const attr of [...el.attributes]) p.setAttribute(attr.name, attr.value);
-        p.append(...el.childNodes);
-        el.replaceWith(p);
-        el = p;
-        tag = 'p';
-      }
-      for (const attr of [...el.attributes]) {
-        let keep = allowedAttrs.has(attr.name);
-        if (keep && attr.name === 'href') keep = isSafeURL(attr.value, false);
-        if (keep && attr.name === 'src')  keep = isSafeURL(attr.value, true);
-        if (attr.name.toLowerCase().startsWith('on')) keep = false;
-        if (!keep) el.removeAttribute(attr.name);
-      }
-      if (tag === 'a' && el.getAttribute('target') === '_blank') el.setAttribute('rel', 'noopener noreferrer');
-    }
-  }
-  visit(template.content);
-  return template.innerHTML;
-}
-
 let _docCSSSource = null, _docCSS = '';
 function getDocCSS() {
   if (_docCSSSource !== rawCSS) {
@@ -7569,6 +7629,7 @@ function setPreviewBg(color, key = backgroundKeyForColor(color)) {
   if (/^#[0-9a-f]{6}$/i.test(color)) bgCustomIn.value = color;
   updatePreview();
   if (typeof refreshTemplatePreviews === 'function') refreshTemplatePreviews();
+  queueCustomClassPreview();
   saveDraft();
 }
 
@@ -7604,11 +7665,11 @@ function escapeHTML(value) {
   return el.innerHTML;
 }
 
-function getClassSampleHTML(clsName) {
+function getClassSampleHTML(clsName, resetMargin = true) {
   const tag = ['p', 'span', 'a', 'div'].includes(sampleTagEl.value) ? sampleTagEl.value : 'p';
   const rawText = sampleTextEl.value;
   const text = rawText.trim() ? escapeHTML(rawText) : escapeHTML('.' + clsName);
-  return `<${tag} class="${clsName}"${tag === 'a' ? ' href="#"' : ''} style="margin:0">${text}</${tag}>`;
+  return `<${tag} class="${clsName}"${tag === 'a' ? ' href="#"' : ''}${resetMargin ? ' style="margin:0"' : ''}>${text}</${tag}>`;
 }
 
 function saveSamplePreferences() {
@@ -7621,16 +7682,21 @@ function saveSamplePreferences() {
 sampleTextEl.addEventListener('input', () => {
   clearTimeout(sampleTimer);
   saveSamplePreferences();
-  sampleTimer = setTimeout(() => renderPage(), 220);
+  sampleTimer = setTimeout(refreshClassSamples, 220);
 });
-sampleTagEl.addEventListener('change', () => { saveSamplePreferences(); renderPage(); });
+sampleTagEl.addEventListener('change', () => { saveSamplePreferences(); refreshClassSamples(); });
 sampleResetBtn.addEventListener('click', () => {
   clearTimeout(sampleTimer);
   sampleTextEl.value = SAMPLE_DEFAULT;
   sampleTagEl.value = 'p';
   saveSamplePreferences();
-  renderPage();
+  refreshClassSamples();
 });
+
+function refreshClassSamples() {
+  renderPage();
+  queueCustomClassPreview();
+}
 
 const editorSection = document.getElementById('editor-section');
 let editorWidthRatio = 55;
@@ -7682,12 +7748,12 @@ for (const axis of ['column', 'row']) {
 }
 
 const BEAUTIFY_KEY = 'jaiBioBuilder_beautify';
-let beautifyOutput = true;
-try { if (localStorage.getItem(BEAUTIFY_KEY) === '0') beautifyOutput = false; } catch (e) {}
+let beautifyOutput = false;
+try { beautifyOutput = localStorage.getItem(BEAUTIFY_KEY) === '1'; } catch (e) {}
 
 const BEAUTIFY_WIDTH = 100;
 const BEAUTIFY_INDENT = '  ';
-const BLOCK_TAGS = new Set(['p','div','ul','ol','li','blockquote','h1','h2','h3','h4','h5','h6','hr','pre']);
+const BLOCK_TAGS = new Set(['address','article','aside','blockquote','details','dialog','div','dl','fieldset','figure','footer','form','h1','h2','h3','h4','h5','h6','header','hgroup','hr','li','main','menu','nav','ol','p','pre','search','section','table','ul']);
 const BLOCK_SELECTOR = [...BLOCK_TAGS].join(',');
 const RAW_TAGS = new Set(['pre','style','script','textarea']);
 
@@ -7713,17 +7779,11 @@ function tokenizeRun(nodes) {
     } else if (n.nodeType === 8) {
       tokens.push({ s: '<!--' + n.data + '-->', space }); space = false;
     } else if (n.nodeType === 1 && n.tagName === 'BR') {
-      tokens.push({ s: '<br>', br: true }); space = false;
+      tokens.push({ s: n.outerHTML, br: true }); space = false;
     } else if (n.nodeType === 1) {
       tokens.push({ s: n.outerHTML, space, link: n.tagName === 'A' }); space = false;
     }
   }
-  return tokens;
-}
-
-function dropTrailingBr(tokens) {
-  const n = tokens.length;
-  if (n > 1 && tokens[n - 1].br && !tokens[n - 2].br) tokens.pop();
   return tokens;
 }
 
@@ -7734,7 +7794,7 @@ function layoutTokens(tokens, pad) {
   const lines = [];
   let line = '', linePad = pad, prev = null;
   for (const t of tokens) {
-    if (t.br) { lines.push(linePad + line + '<br>'); line = ''; linePad = pad; prev = t; continue; }
+    if (t.br) { lines.push(linePad + line + t.s); line = ''; linePad = pad; prev = t; continue; }
     if (!line) { line = t.s; linePad = t.link ? linkPad : pad; }
     else if (t.space && (t.link || (prev && prev.link) ||
              linePad.length + line.length + 1 + t.s.length > BEAUTIFY_WIDTH)) {
@@ -7761,7 +7821,7 @@ function formatBlock(el, depth) {
   if (kids.some(isBlockish)) {
     return [pad + open, ...formatChildren(el, depth + 1), pad + close];
   }
-  const tokens = dropTrailingBr(tokenizeRun(kids));
+  const tokens = tokenizeRun(kids);
   if (!tokens.length) return [pad + open + close];
   const inner = layoutTokens(tokens, '');
   const hasBr = tokens.some(t => t.br);
@@ -7788,7 +7848,7 @@ function formatChildren(parent, depth) {
   for (const item of items) {
     const chunk = item.block
       ? formatBlock(item.block, depth)
-      : layoutTokens(dropTrailingBr(tokenizeRun(item.run)), pad);
+      : layoutTokens(tokenizeRun(item.run), pad);
     if (!chunk.length) continue;
     if (lines.length && !isList) lines.push('');
     lines.push(...chunk);
@@ -7802,44 +7862,159 @@ function beautifyHTML(html) {
   return formatChildren(tpl.content, 0).join('\n');
 }
 
-function compactContainer(parent, blockContext) {
-  const kids = [...parent.childNodes];
-  for (const n of kids) {
-    if (n.nodeType === 3) n.data = n.data.replace(/[ \t\r\f]*\n[ \t\r\n\f]*/g, ' ');
-  }
-  for (const n of kids) {
-    if (n.nodeType !== 1 || RAW_TAGS.has(n.tagName.toLowerCase())) continue;
-    compactContainer(n, isBlockish(n));
-  }
-  const ws = /^[ \t\r\n\f]+/, wsEnd = /[ \t\r\n\f]+$/;
-  kids.forEach((n, i) => {
-    if (n.nodeType !== 3) return;
-    const prev = kids[i - 1], next = kids[i + 1];
-    const edgeBefore = isBlockish(prev) || (prev && prev.nodeName === 'BR') || (blockContext && !prev);
-    const edgeAfter  = isBlockish(next) || (next && next.nodeName === 'BR') || (blockContext && !next);
-    if (edgeBefore) n.data = n.data.replace(ws, '');
-    if (edgeAfter)  n.data = n.data.replace(wsEnd, '');
-    if (n.data === '') n.remove();
-  });
-}
-
-function compactHTML(html) {
-  const tpl = document.createElement('template');
-  tpl.innerHTML = html;
-  compactContainer(tpl.content, true);
-  return tpl.innerHTML;
-}
-
 function getOutputHTML() {
   const raw = richEditor.innerHTML;
   return beautifyOutput ? beautifyHTML(raw) : raw;
 }
-function sourceToEditorHTML() {
-  return sanitizeHTML(beautifyOutput ? compactHTML(sourceEditor.value) : sourceEditor.value);
+
+let bundledJaiClassNames;
+
+function splitCSSList(text, separator) {
+  const parts = [];
+  let start = 0, depth = 0, quote = '';
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (char === '\\') { i++; continue; }
+    if (quote) { if (char === quote) quote = ''; continue; }
+    if (char === '"' || char === "'") quote = char;
+    else if (char === '(' || char === '[') depth++;
+    else if (char === ')' || char === ']') depth--;
+    else if (char === separator && depth === 0) {
+      parts.push(text.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(text.slice(start).trim());
+  return parts;
 }
 
-function syncOutput() {
-  if (document.activeElement !== sourceEditor) {
+function isStaticBioSelector(selector) {
+  const syntax = selector.replace(/\[(?:[^\]"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')*\]/g, '');
+  // Only selectors whose result won't depend on focus, interaction, URL, etc.
+  const staticPseudos = /^(?:is|where|not|has|empty|first-child|last-child|only-child|first-of-type|last-of-type|only-of-type|nth-child|nth-last-child|nth-of-type|nth-last-of-type|lang|dir)$/i;
+  return !syntax.includes('::') && [...syntax.matchAll(/:([\w-]+)/g)].every(match => staticPseudos.test(match[1]));
+}
+
+function removeExportStyles(parent) {
+  for (const style of parent.querySelectorAll('style')) style.remove();
+  for (const template of parent.querySelectorAll('template')) removeExportStyles(template.content);
+}
+
+function getExportHTML() {
+  if (!inlineStyling) return getOutputHTML();
+  const clone = richEditor.cloneNode(true);
+  const sheets = [...richEditor.querySelectorAll('style')];
+  if (sheets.length) {
+    bundledJaiClassNames ??= new Set(parseCSSClasses(BUNDLED_CSS).map(item => item.name));
+    const jaiClasses = new Set([...bundledJaiClassNames, ...allClasses.map(item => item.name)]);
+    inlineBioStyles(clone, sheets, jaiClasses);
+  }
+  removeExportStyles(clone);
+  return beautifyOutput ? beautifyHTML(clone.innerHTML) : clone.innerHTML;
+}
+
+function inlineBioStyles(clone, sheets, jaiClasses) {
+  const userClasses = new Set();
+  const properties = new Map();
+  const choices = [];
+  const css = [];
+  const prefix = '--bio-export-' + Math.random().toString(36).slice(2) + '-';
+  function collectUserClasses(rules) {
+    for (const rule of rules) {
+      if (rule.selectorText) {
+        for (const name of selectorClasses(rule.selectorText)) {
+          if (!jaiClasses.has(name)) userClasses.add(name);
+        }
+      }
+      if (rule.cssRules) collectUserClasses(rule.cssRules);
+    }
+  }
+
+  for (const style of sheets) {
+    const isCustomClassStyle = style.hasAttribute('data-custom-class');
+    const media = style.getAttribute('media')?.trim().toLowerCase();
+    const type = style.getAttribute('type')?.trim().toLowerCase();
+    if (type && type !== 'text/css') continue;
+    const sheet = new editorWindow.CSSStyleSheet();
+    sheet.replaceSync(stripAtImports(style.textContent));
+    collectUserClasses(sheet.cssRules);
+    if (media && media !== 'all') continue;
+    // Grouping rules and nested rules do not have an inline equivalent.
+    for (const rule of sheet.cssRules) {
+      if (rule.type !== CSSRule.STYLE_RULE) continue;
+      const selectors = splitCSSList(rule.selectorText, ',').filter(selector => {
+        const classes = selectorClasses(selector);
+        return (isCustomClassStyle || !classes.length || classes.some(name => !jaiClasses.has(name))) && isStaticBioSelector(selector);
+      });
+      if (!selectors.length) continue;
+
+      const markers = [];
+      const declarations = new Set(rule.style);
+      // CSSOM exposes longhands. Include serialized shorthand names when their
+      // longhands have pending var() substitution and no usable value of their own.
+      for (const declaration of splitCSSList(rule.style.cssText, ';')) {
+        const property = declaration.slice(0, declaration.indexOf(':')).trim();
+        if (property && !declarations.has(property) && /\bvar\(/i.test(rule.style.getPropertyValue(property))) {
+          declarations.add(property);
+        }
+      }
+      for (const property of declarations) {
+        const value = rule.style.getPropertyValue(property);
+        if (!value) continue;
+        if (!properties.has(property)) properties.set(property, prefix + properties.size);
+        const important = rule.style.getPropertyPriority(property) === 'important';
+        const choice = choices.push({ property, value, important }) - 1;
+        markers.push(`${properties.get(property)}: c${choice}${important ? ' !important' : ''};`);
+      }
+      if (markers.length) css.push(`${selectors.join(', ')} { ${markers.join(' ')} }`);
+    }
+  }
+
+  const cloneNodes = clone.querySelectorAll('*');
+  if (css.length) {
+    // Let the browser resolve selector specificity, order and !important using
+    // marker properties, not computed CSS values (which would include JAI CSS
+    // and turn authored units such as em/% into pixels).
+    const sheet = new editorWindow.CSSStyleSheet();
+    const resets = [...properties.values()].map(marker => `${marker}: initial;`).join(' ');
+    sheet.replaceSync(`:where(*) { ${resets} }\n${css.join('\n')}`);
+    const previousSheets = editorDoc.adoptedStyleSheets;
+    editorDoc.adoptedStyleSheets = [...previousSheets, sheet];
+    try {
+      const originals = richEditor.querySelectorAll('*');
+      originals.forEach((original, index) => {
+        const output = cloneNodes[index];
+        if (!original.style || original.localName === 'style') return;
+        const computed = editorWindow.getComputedStyle(original);
+        const winners = [];
+        for (const marker of properties.values()) {
+          const encoded = computed.getPropertyValue(marker).trim();
+          if (/^c\d+$/.test(encoded)) winners.push(+encoded.slice(1));
+        }
+        // Compare against the original inline style, not newly written winners.
+        for (const index of winners.sort((a, b) => a - b)) {
+          const { property, value, important } = choices[index];
+          if (original.style.getPropertyValue(property) &&
+              (!important || original.style.getPropertyPriority(property) === 'important')) continue;
+          output.style.setProperty(property, value, important ? 'important' : '');
+        }
+      });
+    } finally {
+      editorDoc.adoptedStyleSheets = previousSheets;
+    }
+  }
+  for (const node of cloneNodes) {
+    if (!node.hasAttribute('class')) continue;
+    const custom = [...node.classList].filter(name => userClasses.has(name));
+    if (!custom.length) continue;
+    node.classList.remove(...custom);
+    if (!node.classList.length) node.removeAttribute('class');
+  }
+}
+
+function syncOutput(keepSource = false) {
+  sanitizeBioNodes(richEditor);
+  if (keepSource !== true && document.activeElement !== sourceEditor) {
     sourceEditor.value = getOutputHTML();
   }
   refreshSourceLines();
@@ -7851,29 +8026,29 @@ function syncOutput() {
 
 
 function useParagraphSeparator() {
-  try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
+  try { editorDoc.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) {}
 }
 useParagraphSeparator();
 richEditor.addEventListener('focus', useParagraphSeparator);
 
 
 function insertLineBreak() {
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (!sel || !sel.rangeCount) return;
   const range = sel.getRangeAt(0);
   if (!richEditor.contains(range.commonAncestorContainer)) return;
   range.deleteContents();
-  const br = document.createElement('br');
+  const br = editorDoc.createElement('br');
   range.insertNode(br);
 
   let block = br.parentNode;
   while (block !== richEditor && !/^(P|DIV|LI|H[1-6]|BLOCKQUOTE|PRE)$/.test(block.nodeName)) block = block.parentNode;
-  const after = document.createRange();
+  const after = editorDoc.createRange();
   after.setStartAfter(br);
   after.setEnd(block, block.childNodes.length);
   const rest = after.cloneContents();
-  if (!rest.textContent.length && !rest.querySelector('br,img')) br.after(document.createElement('br'));
-  const caret = document.createRange();
+  if (!rest.textContent.length && !rest.querySelector('br,img')) br.after(editorDoc.createElement('br'));
+  const caret = editorDoc.createRange();
   caret.setStartAfter(br);
   caret.collapse(true);
   sel.removeAllRanges();
@@ -7888,101 +8063,130 @@ richEditor.addEventListener('keydown', e => {
 });
 
 
-let _ensuringP = false;
-function ensureParagraphs() {
-  if (_ensuringP) return;
-  const sel = window.getSelection();
-  if (!sel || !sel.rangeCount || !richEditor.contains(sel.anchorNode) || sel.anchorNode === richEditor) return;
-  let node = sel.anchorNode;
-  while (node.parentNode && node.parentNode !== richEditor) node = node.parentNode;
-  const inlineRoot = node.nodeType === 3 ||
-    (node.nodeType === 1 && /^(B|STRONG|I|EM|U|S|STRIKE|SPAN|MARK|SUB|SUP|SMALL|BR|CODE)$/.test(node.tagName));
-  if (!inlineRoot) return;
-  _ensuringP = true;
-  try { document.execCommand('formatBlock', false, 'p'); } catch (e) {}
-  _ensuringP = false;
-}
+richEditor.addEventListener('input', () => syncOutput());
 
+const BIO_DROP_TAGS = new Set([
+  'title', 'iframe', 'svg', 'meta', 'base', 'basefont', 'link', 'col',
+  'script', 'noscript', 'embed', 'param'
+]);
+const BIO_UNWRAP_TAGS = new Set(['html', 'head', 'body', 'frameset', 'applet', 'object']);
+const BIO_TABLE_PARTS = new Set(['caption', 'th', 'tr', 'td', 'thead', 'tbody', 'tfoot', 'colgroup']);
+const BIO_ID_PREFIX = 'user-content-';
 
-function normalizeEditorContent() {
-  const walker = document.createTreeWalker(richEditor, NodeFilter.SHOW_TEXT);
-  const texts = [];
-  while (walker.nextNode()) texts.push(walker.currentNode);
-  for (const n of texts) {
-    if (!n.data.includes('\n') || (n.parentElement && n.parentElement.closest('pre'))) continue;
-    if (!n.data.trim() && (n.parentNode === richEditor || /^(UL|OL)$/.test(n.parentNode.nodeName))) continue;
-    const frag = document.createDocumentFragment();
-    const parts = n.data.split('\n');
-    parts.forEach((part, i) => {
-      if (part) frag.append(part);
-      if (i < parts.length - 1) frag.append(document.createElement('br'));
-    });
-    n.replaceWith(frag);
-  }
-  const blockRe = /^(P|DIV|UL|OL|LI|BLOCKQUOTE|H[1-6]|HR|PRE)$/;
-  let run = [];
-  const flush = () => {
-    const meaningful = run.some(n => (n.nodeType === 3 && n.data.trim()) ||
-      (n.nodeType === 1 && !/^(A|IMG)$/.test(n.nodeName)));
-    if (run.length && meaningful) {
-      const p = document.createElement('p');
-      run[0].before(p);
-      p.append(...run);
+function sanitizeBioNodes(parent) {
+  for (const node of [...parent.childNodes]) {
+    // Doctypes are normally discarded by fragment parsing; strip comments too.
+    if (node.nodeType === Node.COMMENT_NODE || node.nodeType === Node.DOCUMENT_TYPE_NODE) {
+      node.remove();
+      continue;
     }
-    run = [];
-  };
-  for (const n of [...richEditor.childNodes]) {
-    if (n.nodeType === 1 && blockRe.test(n.nodeName)) flush();
-    else run.push(n);
+    if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    const tag = node.localName.toLowerCase();
+    if (BIO_DROP_TAGS.has(tag)) {
+      node.remove();
+      continue;
+    }
+
+    sanitizeBioNodes(tag === 'template' && node.content ? node.content : node);
+
+    if (BIO_UNWRAP_TAGS.has(tag)) {
+      node.replaceWith(...node.childNodes);
+      continue;
+    }
+    if (BIO_TABLE_PARTS.has(tag)) {
+      node.replaceWith(node.textContent);
+      continue;
+    }
+    if (tag === 'table' && node.hasChildNodes()) {
+      const text = node.textContent;
+      if (text.trim()) node.before(text);
+      node.replaceChildren();
+    }
+
+    if (tag === 'a') {
+      node.setAttribute('target', '_blank');
+      node.setAttribute('rel', 'noopener noreferrer');
+    } else if (tag === 'map') {
+      node.removeAttribute('name');
+    }
+    const id = node.getAttribute('id');
+    if (id !== null && !id.startsWith(BIO_ID_PREFIX)) node.setAttribute('id', BIO_ID_PREFIX + id);
   }
-  flush();
 }
 
-richEditor.addEventListener('input', () => { ensureParagraphs(); syncOutput(); });
+function parseBioHTML(html) {
+  const holder = editorDoc.createElement('template');
+  holder.innerHTML = html;
+  sanitizeBioNodes(holder.content);
+  return holder;
+}
 
 richEditor.addEventListener('paste', e => {
   e.preventDefault();
-  pushUndo();
   const cd = e.clipboardData;
   const rawHTML = cd && cd.getData('text/html');
   const plain = cd ? cd.getData('text/plain') : '';
-  const content = rawHTML
-    ? sanitizeHTML(rawHTML)
-    : plain.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br>');
-  document.execCommand('insertHTML', false, content);
-  syncOutput();
+  const html = rawHTML || (
+    plain.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\r?\n/g, '<br>'));
+  const fragment = parseBioHTML(html).content;
+  const last = fragment.lastChild;
+  const selection = editorDoc.getSelection();
+  if (!last || !selection?.rangeCount) return;
+  const range = selection.getRangeAt(0);
+  if (!richEditor.contains(range.commonAncestorContainer)) return;
+  pushUndo();
+  range.deleteContents();
+  const container = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+  const paragraph = container.closest('p');
+  if (paragraph && richEditor.contains(paragraph) && [...fragment.childNodes].some(isBlockish)) {
+    // Split the current paragraph rather than nesting block markup inside it.
+    const rest = editorDoc.createRange();
+    rest.setStart(range.startContainer, range.startOffset);
+    rest.setEnd(paragraph, paragraph.childNodes.length);
+    const trailing = paragraph.cloneNode(false);
+    trailing.removeAttribute('id');
+    trailing.append(rest.extractContents());
+    paragraph.after(fragment);
+    if (trailing.hasChildNodes()) last.after(trailing);
+    if (!paragraph.textContent.trim() && !paragraph.querySelector(':not(br)')) paragraph.remove();
+  } else {
+    range.insertNode(fragment);
+  }
+  selection.collapse(last.parentNode, [...last.parentNode.childNodes].indexOf(last) + 1);
+  richEditor.dispatchEvent(new Event('input', { bubbles: true }));
 });
 
 
 let _htmlEditTimer = null;
+function applySourceEdit() {
+  if (sourceEditor.dataset.userEdited !== '1') return;
+  sourceEditor.dataset.userEdited = '';
+  pushUndo();
+  richEditor.replaceChildren(parseBioHTML(sourceEditor.value).content);
+  syncOutput(true);
+  statusEl.textContent = 'Sanitized HTML applied to editor';
+}
 sourceEditor.addEventListener('input', () => {
+  sourceEditor.dataset.userEdited = '1';
   linkedEditorRange = null;
   paintLinkedLines(null);
   refreshSourceLines();
   clearTimeout(_htmlEditTimer);
-  _htmlEditTimer = setTimeout(() => {
-
-    if (document.activeElement !== sourceEditor) return;
-    pushUndo();
-    richEditor.innerHTML = sourceToEditorHTML();
-    syncOutput();
-    statusEl.textContent = 'HTML applied to editor';
-  }, 400);
+  _htmlEditTimer = setTimeout(applySourceEdit, 400);
 });
 
 
 sourceEditor.addEventListener('blur', () => {
   clearTimeout(_htmlEditTimer);
-  if (sourceEditor.dataset.userEdited === '1') {
-    richEditor.innerHTML = sourceToEditorHTML();
-
-    syncOutput();
-    sourceEditor.dataset.userEdited = '';
+  applySourceEdit();
+  // Leave the original lines available for inspection when they have warnings.
+  if (sourceWarnings.size) return;
+  const cleanedHTML = getOutputHTML();
+  if (sourceEditor.value !== cleanedHTML) {
+    sourceEditor.value = cleanedHTML;
+    refreshSourceLines();
+    queueLinkedHighlight();
   }
-});
-
-sourceEditor.addEventListener('input', () => {
-  sourceEditor.dataset.userEdited = '1';
 });
 
 
@@ -8011,19 +8215,27 @@ beautifyBtn.addEventListener('click', () => {
   beautifyOutput = !beautifyOutput;
   try { localStorage.setItem(BEAUTIFY_KEY, beautifyOutput ? '1' : '0'); } catch (e) {}
   refreshBeautifyBtn();
-  sourceEditor.value = getOutputHTML();
+  if (!sourceWarnings.size) sourceEditor.value = getOutputHTML();
   refreshSourceLines();
   updateLinkedHighlight();
-  statusEl.textContent = beautifyOutput ? 'HTML output beautified' : 'HTML output set to compact';
+  statusEl.textContent = beautifyOutput ? 'HTML output beautified' : 'HTML output formatting off';
 });
 
 
 const sourceGutter = document.getElementById('source-gutter');
 const sourceMeasure = document.getElementById('source-measure');
 const sourceLineHighlight = document.getElementById('source-line-highlight');
+const sourceWarningLayer = document.getElementById('source-warning-layer');
+const sourceWarningTooltip = document.createElement('div');
+sourceWarningTooltip.id = 'source-warning-tooltip';
+sourceWarningTooltip.setAttribute('role', 'tooltip');
+sourceWarningTooltip.hidden = true;
+document.body.append(sourceWarningTooltip);
 const jumpSectionBtn = document.getElementById('jump-section-btn');
 const autocompleteHtmlBtn = document.getElementById('autocomplete-html-btn');
+const inlineStylingBtn = document.getElementById('inline-styling-btn');
 const AUTO_CLOSE_KEY = 'jaiBioBuilder_autoCloseTags';
+const INLINE_STYLING_KEY = 'jaiBioBuilder_inlineStyling';
 const SOURCE_VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
 const sourceViewport = sourceEditor.parentElement;
 const sourceSyntax = typeof Highlight === 'function' && CSS.highlights
@@ -8041,9 +8253,165 @@ let sourceLineLayout = [];
 let sourcePaddingTop = 0;
 let sourcePaddingLeft = 0;
 let sourceLineHeight = 0;
+let sourceWarnings = new Map();
+let warningTooltipAnchor = null;
 let linkedHighlightQueued = false;
 let autoCloseTags = true;
 try { autoCloseTags = localStorage.getItem(AUTO_CLOSE_KEY) !== '0'; } catch (e) {}
+let inlineStyling = true;
+try { inlineStyling = localStorage.getItem(INLINE_STYLING_KEY) !== '0'; } catch (e) {}
+
+// Inspect the source rather than the parsed DOM: the browser drops some markup
+// (such as document wrappers and doctypes) before the sanitizer can see it.
+function findSourceWarnings(html, rows) {
+  const warnings = new Map();
+  const starts = [];
+  let offset = 0;
+  for (const row of rows) { starts.push(offset); offset += row.length + 1; }
+  function lineAt(position) {
+    let lo = 0, hi = starts.length;
+    while (lo + 1 < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (starts[mid] <= position) lo = mid;
+      else hi = mid;
+    }
+    return lo;
+  }
+  function warn(start, end, reason) {
+    const last = lineAt(Math.max(start, end - 1));
+    for (let line = lineAt(start); line <= last; line++) {
+      if (!warnings.has(line)) warnings.set(line, new Set());
+      warnings.get(line).add(reason);
+    }
+  }
+
+  const tokens = /<!--[\s\S]*?(?:--!?>|$)|<!doctype\b[^>]*>|<(\/?)([a-z][\w:.-]*)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi;
+  const rawText = /^(iframe|noembed|noframes|noscript|script|style|textarea|title|xmp)$/;
+  const decoder = document.createElement('textarea');
+  const tables = [];
+  let removed = null;
+  let match;
+  while ((match = tokens.exec(html))) {
+    const [text, slash, name, attributes] = match;
+    const start = match.index;
+    const end = tokens.lastIndex;
+    if (!name) {
+      if (!removed) warn(start, end, text.startsWith('<!--')
+        ? 'HTML comments are stripped in the final bio.'
+        : '<!DOCTYPE> is stripped in the final bio.');
+      continue;
+    }
+    const tag = name.toLowerCase();
+    const closing = slash === '/';
+    const isVoid = SOURCE_VOID_TAGS.has(tag) || tag === 'basefont';
+    const selfClosedSVG = tag === 'svg' && /\/\s*>$/.test(text);
+    if (!closing && (rawText.test(tag) || tag === 'plaintext')) {
+      const close = new RegExp('</' + tag + '[\\t\\n\\f\\r ]*>', 'ig');
+      close.lastIndex = end;
+      const ending = tag === 'plaintext' ? null : close.exec(html);
+      tokens.lastIndex = ending ? close.lastIndex : html.length;
+      if (!removed && (BIO_DROP_TAGS.has(tag) || (tag === 'style' && inlineStyling))) {
+        warn(start, tokens.lastIndex, tag === 'style'
+          ? '<style> stays in the editor. Copy and Download move supported rules inline and remove the stylesheet; hover, pseudo-elements, and conditional rules are not exported.'
+          : `<${tag}> is stripped in the final bio, including its contents.`);
+      }
+      continue;
+    }
+    if (removed) {
+      if (tag === removed.tag) {
+        if (closing) removed.depth--;
+        else if (!selfClosedSVG) removed.depth++;
+        if (removed.depth === 0) {
+          warn(removed.start, end, removed.reason);
+          removed = null;
+        }
+      }
+      continue;
+    }
+    if (BIO_DROP_TAGS.has(tag)) {
+      const reason = `<${tag}> is stripped in the final bio${isVoid || closing ? '.' : ', including its contents.'}`;
+      if (closing || isVoid || selfClosedSVG) warn(start, end, reason);
+      else removed = { tag, start, depth: 1, reason };
+      continue;
+    }
+    if (BIO_UNWRAP_TAGS.has(tag)) {
+      warn(start, end, `<${tag}> tags are stripped in the final bio; their contents are kept.`);
+    }
+    if (BIO_TABLE_PARTS.has(tag)) {
+      warn(start, end, `<${tag}> tags are stripped in the final bio; table text moves before the empty <table>.`);
+    }
+    if (tag === 'table') {
+      if (!closing) tables.push({ start, end });
+      else if (tables.length) {
+        const table = tables.pop();
+        if (html.slice(table.end, start).trim()) {
+          warn(table.start, table.end, 'The <table> stays empty in the final bio; any remaining table text moves before it.');
+        }
+      }
+    }
+    if (closing) continue;
+
+    const attrs = new Map();
+    const attrTokens = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+    for (const attr of attributes.matchAll(attrTokens)) {
+      const key = attr[1].toLowerCase();
+      if (!attrs.has(key)) attrs.set(key, attr[2] ?? attr[3] ?? attr[4] ?? '');
+    }
+    function attrValue(key) {
+      const value = attrs.get(key);
+      if (!value?.includes('&')) return value;
+      decoder.innerHTML = value.replace(/</g, '&lt;');
+      return decoder.value;
+    }
+    if (attrs.has('id') && !attrValue('id').startsWith(BIO_ID_PREFIX)) {
+      warn(start, end, `The id gets the ${BIO_ID_PREFIX} prefix in the final bio.`);
+    }
+    if (tag === 'map' && attrs.has('name')) {
+      warn(start, end, 'The name attribute on <map> is stripped in the final bio.');
+    }
+    if (tag === 'a' && (attrValue('target') !== '_blank' || attrValue('rel') !== 'noopener noreferrer')) {
+      warn(start, end, '<a> gets target="_blank" and rel="noopener noreferrer" in the final bio.');
+    }
+  }
+  if (removed) warn(removed.start, html.length, removed.reason);
+  return warnings;
+}
+
+function hideSourceWarningTooltip() {
+  sourceWarningTooltip.hidden = true;
+  warningTooltipAnchor = null;
+}
+
+function positionSourceWarningTooltip() {
+  if (!warningTooltipAnchor) return;
+  const anchor = warningTooltipAnchor.getBoundingClientRect();
+  const gutter = sourceGutter.getBoundingClientRect();
+  if (anchor.bottom <= gutter.top || anchor.top >= gutter.bottom) {
+    hideSourceWarningTooltip();
+    return;
+  }
+  const width = sourceWarningTooltip.offsetWidth;
+  const height = sourceWarningTooltip.offsetHeight;
+  const top = anchor.bottom + height + 5 <= window.innerHeight ? anchor.bottom + 5 : anchor.top - height - 5;
+  sourceWarningTooltip.style.left = Math.max(8, Math.min(anchor.right + 3, window.innerWidth - width - 8)) + 'px';
+  sourceWarningTooltip.style.top = Math.max(0, top) + 'px';
+}
+
+function showSourceWarningTooltip(button, reasons) {
+  warningTooltipAnchor = button;
+  sourceWarningTooltip.textContent = [...reasons].join('\n');
+  sourceWarningTooltip.hidden = false;
+  positionSourceWarningTooltip();
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && warningTooltipAnchor) hideSourceWarningTooltip();
+});
+document.addEventListener('pointerdown', event => {
+  if (warningTooltipAnchor && event.target !== warningTooltipAnchor && !sourceWarningTooltip.contains(event.target)) {
+    hideSourceWarningTooltip();
+  }
+});
 
 function refreshSourceSyntax(html, rows) {
   if (!sourceSyntax) return;
@@ -8113,18 +8481,51 @@ function refreshSourceLines() {
     const rows = html.split('\n');
     const mirror = document.createDocumentFragment();
     const gutter = document.createDocumentFragment();
+    const marks = document.createDocumentFragment();
+    hideSourceWarningTooltip();
+    sourceWarnings = findSourceWarnings(html, rows);
     for (let i = 0; i < rows.length; i++) {
       const row = document.createElement('div');
       row.textContent = rows[i];
       mirror.append(row);
-      const number = document.createElement('div');
+      const gutterRow = document.createElement('div');
+      gutterRow.className = 'source-gutter-row';
+      const reasons = sourceWarnings.get(i);
+      if (reasons) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'source-warning-icon';
+        button.textContent = 'ⓘ';
+        button.setAttribute('aria-label', `Line ${i + 1}. ${[...reasons].join(' ')}`);
+        const show = () => showSourceWarningTooltip(button, reasons);
+        button.addEventListener('pointerenter', show);
+        button.addEventListener('focus', show);
+        button.addEventListener('click', show);
+        button.addEventListener('pointerleave', event => {
+          if (warningTooltipAnchor === button && document.activeElement !== button &&
+              !sourceWarningTooltip.contains(event.relatedTarget)) hideSourceWarningTooltip();
+        });
+        button.addEventListener('blur', () => {
+          if (warningTooltipAnchor === button) hideSourceWarningTooltip();
+        });
+        gutterRow.append(button);
+
+        const mark = document.createElement('div');
+        mark.className = 'source-warning-line';
+        mark.dataset.line = i;
+        marks.append(mark);
+      }
+      const number = document.createElement('span');
       number.textContent = i + 1;
-      gutter.append(number);
+      number.setAttribute('aria-hidden', 'true');
+      gutterRow.append(number);
+      gutter.append(gutterRow);
     }
     sourceMeasure.replaceChildren(mirror);
     refreshSourceSyntax(html, rows);
     sourceGutter.replaceChildren(gutter);
-    sourceGutter.style.minWidth = Math.max(38, String(rows.length).length * 7 + 16) + 'px';
+    sourceWarningLayer.replaceChildren(marks);
+    sourceGutter.style.minWidth = Math.max(44, String(rows.length).length * 7 + 37) + 'px';
     measuredSource = html;
     measuredSourceWidth = 0;
     sourceLineLayout = [];
@@ -8142,6 +8543,11 @@ function refreshSourceLines() {
     sourceMeasure.style.width = width + 'px';
     sourceLineLayout = Array.from(sourceMeasure.children, row => ({ top: row.offsetTop, height: row.offsetHeight }));
     sourceLineLayout.forEach(({ height }, i) => { sourceGutter.children[i].style.height = height + 'px'; });
+    for (const mark of sourceWarningLayer.children) {
+      const { top, height } = sourceLineLayout[mark.dataset.line];
+      mark.style.top = (sourcePaddingTop + top) + 'px';
+      mark.style.height = height + 'px';
+    }
   }
 
   paintLinkedLines(linkedSourceLines);
@@ -8163,6 +8569,8 @@ function paintLinkedLines(lines) {
 function syncSourceScroll() {
   const scrollTop = sourceEditor.scrollTop;
   sourceGutter.scrollTop = scrollTop;
+  sourceWarningLayer.style.transform = `translateY(${-scrollTop}px)`;
+  positionSourceWarningTooltip();
   if (sourceSyntax) {
     sourceMeasure.style.transform = `translate(${sourcePaddingLeft - sourceEditor.scrollLeft}px, ${sourcePaddingTop - scrollTop}px)`;
   }
@@ -8266,7 +8674,7 @@ function sourceRangeForEditorRange(range) {
     return html ? { start: 0, end: html.length } : null;
   }
 
-  const prefix = document.createRange();
+  const prefix = editorDoc.createRange();
   prefix.selectNodeContents(richEditor);
   prefix.setEnd(range.startContainer, range.startOffset);
   const start = prefix.cloneContents().textContent.replace(/\s/g, '').length;
@@ -8296,9 +8704,9 @@ function queueLinkedHighlight() {
   });
 }
 
-document.addEventListener('selectionchange', () => {
+editorDoc.addEventListener('selectionchange', () => {
   if (document.activeElement === sourceEditor) return;
-  const selection = window.getSelection();
+  const selection = editorDoc.getSelection();
   if (!selection?.rangeCount) return;
   const range = selection.getRangeAt(0);
   if (!richEditor.contains(range.commonAncestorContainer)) return;
@@ -8333,6 +8741,19 @@ autocompleteHtmlBtn.addEventListener('click', () => {
 });
 refreshAutoCloseButton();
 
+function refreshInlineStylingButton() {
+  inlineStylingBtn.textContent = 'Inline Style: ' + (inlineStyling ? 'On' : 'Off');
+  inlineStylingBtn.setAttribute('aria-pressed', String(inlineStyling));
+}
+inlineStylingBtn.addEventListener('click', () => {
+  inlineStyling = !inlineStyling;
+  try { localStorage.setItem(INLINE_STYLING_KEY, inlineStyling ? '1' : '0'); } catch (e) {}
+  refreshInlineStylingButton();
+  measuredSource = null;
+  refreshSourceLines();
+});
+refreshInlineStylingButton();
+
 sourceEditor.addEventListener('beforeinput', event => {
   if (!autoCloseTags || event.isComposing || event.inputType !== 'insertText' || event.data !== '>' ||
       sourceEditor.selectionStart !== sourceEditor.selectionEnd) return;
@@ -8362,7 +8783,8 @@ sourceEditor.addEventListener('beforeinput', event => {
 const downloadHtmlBtn = document.getElementById('download-html-btn');
 if (downloadHtmlBtn) {
   downloadHtmlBtn.addEventListener('click', () => {
-    const text = sourceEditor.value;
+    applySourceEdit();
+    const text = getExportHTML();
     const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -8376,7 +8798,8 @@ if (downloadHtmlBtn) {
 }
 
 document.getElementById('copy-html-btn').addEventListener('click', () => {
-  const text = sourceEditor.value;
+  applySourceEdit();
+  const text = getExportHTML();
   const btn = document.getElementById('copy-html-btn');
   const showCopied = () => {
     btn.textContent = 'Copied!';
@@ -8448,8 +8871,7 @@ setInterval(updateAutosaveIndicator, 3000);
 
 function applyDraft(draft) {
 
-  richEditor.innerHTML = sanitizeHTML(draft.html);
-  normalizeEditorContent();
+  richEditor.replaceChildren(parseBioHTML(draft.html).content);
   if (draft.previewBg) {
     previewBg = draft.previewBg;
     const key = backgroundKeyForColor(draft.previewBg);
@@ -8516,7 +8938,7 @@ document.getElementById('clear-draft-btn').addEventListener('click', () => {
 
 
 function saveSelection() {
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (sel && sel.rangeCount > 0) {
     savedRange = sel.getRangeAt(0).cloneRange();
     const txt = savedRange.toString();
@@ -8530,7 +8952,7 @@ function saveSelection() {
 function restoreSelection() {
   if (!savedRange) return false;
   richEditor.focus();
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   sel.removeAllRanges();
   sel.addRange(savedRange);
   return true;
@@ -8540,7 +8962,7 @@ function updateFontSizeDisplay() {
   if (!savedRange || savedRange.collapsed) { fontSizeDisp.value = '—'; return; }
   const node = savedRange.startContainer;
   const el   = node.nodeType === 3 ? node.parentElement : node;
-  fontSizeDisp.value = window.getComputedStyle(el).fontSize || '—';
+  fontSizeDisp.value = editorWindow.getComputedStyle(el).fontSize || '—';
 }
 
 
@@ -8550,7 +8972,7 @@ function applyFontSizeFromInput() {
   if (!px || px < 1) { updateFontSizeDisplay(); return; }  
   const clamped = Math.max(8, Math.min(200, px));
   if (!restoreSelection()) { updateFontSizeDisplay(); return; }
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (!sel || sel.isCollapsed) { updateFontSizeDisplay(); return; }
   pushUndo();
   const range = sel.getRangeAt(0);
@@ -8573,7 +8995,7 @@ function applyFontSizeFromInput() {
   span.appendChild(extracted);
   range.insertNode(span);
 
-  const newRange = document.createRange();
+  const newRange = editorDoc.createRange();
   newRange.selectNodeContents(span);
   newRange.collapse(false);
   sel.removeAllRanges();
@@ -8594,7 +9016,7 @@ fontSizeDisp.addEventListener('focus', () => { fontSizeDisp.select(); });
 
 
 fontSizeDisp.addEventListener('mousedown', () => {
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (sel && sel.rangeCount && richEditor.contains(sel.getRangeAt(0).commonAncestorContainer)) {
     savedRange = sel.getRangeAt(0).cloneRange();
   }
@@ -8602,8 +9024,8 @@ fontSizeDisp.addEventListener('mousedown', () => {
 
 let suppressSelectionStatus = false;
 let suppressSelectionTimer = null;
-document.addEventListener('selectionchange', () => {
-  const sel = window.getSelection();
+editorDoc.addEventListener('selectionchange', () => {
+  const sel = editorDoc.getSelection();
   if (!sel || !sel.rangeCount) return;
   const range = sel.getRangeAt(0);
   if (richEditor.contains(range.commonAncestorContainer)) {
@@ -8624,7 +9046,7 @@ document.getElementById('font-dec').addEventListener('click', () => { pushUndo()
 
 function adjustFontSize(delta) {
   if (!restoreSelection()) { statusEl.textContent = 'Click in the editor first'; return; }
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (!sel || sel.isCollapsed) { statusEl.textContent = 'Select some text first'; return; }
   const range = sel.getRangeAt(0);
 
@@ -8641,7 +9063,7 @@ function adjustFontSize(delta) {
 
   const startEl = range.startContainer.nodeType === 3
     ? range.startContainer.parentElement : range.startContainer;
-  const newPx = Math.max(8, (parseInt(window.getComputedStyle(startEl).fontSize) || 16) + delta);
+  const newPx = Math.max(8, (parseInt(editorWindow.getComputedStyle(startEl).fontSize) || 16) + delta);
 
   const extracted = range.extractContents();
   const span = document.createElement('span');
@@ -8650,7 +9072,7 @@ function adjustFontSize(delta) {
   span.appendChild(extracted);
   range.insertNode(span);
 
-  const newRange = document.createRange();
+  const newRange = editorDoc.createRange();
   newRange.selectNodeContents(span);
   newRange.collapse(false);
   sel.removeAllRanges();
@@ -8665,7 +9087,7 @@ function adjustFontSize(delta) {
 function applyAlign(align) {
   pushUndo();
   if (!restoreSelection()) return;
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (!sel || !sel.rangeCount) return;
 
   let node = sel.getRangeAt(0).commonAncestorContainer;
@@ -8673,7 +9095,7 @@ function applyAlign(align) {
   while (node && node.parentElement !== richEditor && node !== richEditor) node = node.parentElement;
 
   if (!node || node === richEditor) {
-    document.execCommand('formatBlock', false, 'p');
+    editorDoc.execCommand('formatBlock', false, 'p');
     node = sel.getRangeAt(0).commonAncestorContainer;
     if (node.nodeType === 3) node = node.parentElement;
   }
@@ -8742,7 +9164,7 @@ function applyCurrentColor() {
 
   const targetRange = savedRange.cloneRange();
   richEditor.focus();
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   sel.removeAllRanges();
   sel.addRange(targetRange);
   if (sel.isCollapsed) { statusEl.textContent = 'Select text first'; return false; }
@@ -8929,9 +9351,11 @@ paletteToggle.addEventListener('click', () => {
   paletteSelect.focus();
 });
 document.getElementById('palette-close').addEventListener('click', closePalettePanel);
-document.addEventListener('keydown', e => {
+function handlePaletteEscape(e) {
   if (e.key === 'Escape' && !palettePanel.hidden) { e.preventDefault(); closePalettePanel(); }
-});
+}
+document.addEventListener('keydown', handlePaletteEscape);
+editorDoc.addEventListener('keydown', handlePaletteEscape);
 window.addEventListener('resize', () => {
   if (!palettePanel.hidden) positionPalettePanel();
 });
@@ -9049,18 +9473,13 @@ function performRedo() {
 document.getElementById('undo-btn').addEventListener('click', performUndo);
 document.getElementById('redo-btn').addEventListener('click', performRedo);
 
-document.addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
-    if (document.activeElement === richEditor || richEditor.contains(document.activeElement)) {
-      e.preventDefault();
-      performUndo();
-    }
-  }
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
-    if (document.activeElement === richEditor || richEditor.contains(document.activeElement)) {
-      e.preventDefault();
-      performRedo();
-    }
+richEditor.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const key = e.key.toLowerCase();
+  if (key === 'z' || key === 'y') {
+    e.preventDefault();
+    if (key === 'y' || e.shiftKey) performRedo();
+    else performUndo();
   }
 });
 
@@ -9071,18 +9490,29 @@ richEditor.addEventListener('input', scheduleUndoPush);
   document.getElementById(id).addEventListener('click', () => {
     pushUndo();
     if (!restoreSelection()) return;
-    document.execCommand(cmd);
+    editorDoc.execCommand(cmd);
     syncOutput(); saveSelection();
   });
 });
 
 
-function applyClass(className) {
-  pushUndo();
+function applyClass(className, css = '') {
   if (!restoreSelection()) return;
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (!sel || sel.isCollapsed) { statusEl.textContent = 'Select text first'; return; }
   const range = sel.getRangeAt(0);
+  pushUndo();
+  if (css) {
+    // Keep the rule in the bio itself so source, drafts, and export are self-contained.
+    let style = [...richEditor.querySelectorAll('style[data-custom-class]')]
+      .find(node => node.dataset.customClass === className);
+    if (!style) {
+      style = editorDoc.createElement('style');
+      style.dataset.customClass = className;
+      richEditor.append(style);
+    }
+    if (style.textContent !== css) style.textContent = css;
+  }
 
   const blockTags = new Set(['P','DIV','H1','H2','H3','H4','H5','H6','LI','BLOCKQUOTE']);
   let container = range.commonAncestorContainer;
@@ -9128,7 +9558,7 @@ function applyClass(className) {
   range.insertNode(wrapper);
 
 
-  const newRange = document.createRange();
+  const newRange = editorDoc.createRange();
   newRange.selectNodeContents(wrapper);
   sel.removeAllRanges();
   sel.addRange(newRange);
@@ -9154,12 +9584,19 @@ classSearch.addEventListener('input', debouncedApplyTabFilter);
 classCategory.addEventListener('change', applyTabFilter);
 classSort.addEventListener('change', applyTabFilter);
 
-document.querySelectorAll('.panel-tab').forEach(tab => {
+const classTabs = classPanel.querySelectorAll('.panel-tab');
+classTabs.forEach(tab => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
-    tab.classList.add('active');
     activeTab = tab.dataset.tab;
-    applyTabFilter();
+    classTabs.forEach(t => {
+      t.classList.toggle('active', t === tab);
+      t.setAttribute('aria-pressed', String(t === tab));
+    });
+    const custom = activeTab === 'custom';
+    classPanel.classList.toggle('show-custom', custom);
+    document.getElementById('custom-classes').hidden = !custom;
+    if (custom) renderCustomClasses();
+    else applyTabFilter();
   });
 });
 
@@ -9546,6 +9983,230 @@ function renderClassList(classes) {
   });
 }
 
+const CUSTOM_CLASSES_KEY = 'jaiBioBuilder_customClasses';
+const customClassDialog = document.getElementById('custom-class-dialog');
+const customClassForm = document.getElementById('custom-class-form');
+const customClassName = document.getElementById('custom-class-name');
+const customClassType = document.getElementById('custom-class-type');
+const customClassCode = document.getElementById('custom-class-code');
+const customClassPreview = document.getElementById('custom-class-preview');
+const customClassMessage = document.getElementById('custom-class-message');
+const customClassList = document.getElementById('custom-class-list');
+const customClassListMessage = document.getElementById('custom-class-list-message');
+const customClassNamePattern = /^-?[a-zA-Z_][\w-]*$/;
+let customClasses = [];
+let editingCustomClass = -1;
+let customClassPreviewTimer;
+
+try {
+  const saved = JSON.parse(localStorage.getItem(CUSTOM_CLASSES_KEY) || '[]');
+  if (Array.isArray(saved)) customClasses = saved.filter(entry => entry &&
+    typeof entry.name === 'string' && typeof entry.code === 'string' &&
+    (entry.type === 'html' || (entry.type === 'css' && customClassNamePattern.test(entry.name))));
+} catch (e) {
+  customClassListMessage.textContent = 'Could not read the custom classes saved in this browser.';
+}
+
+function storeCustomClasses(entries) {
+  try {
+    localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(entries));
+    customClasses = entries;
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function renderCustomClasses() {
+  customClassList.replaceChildren();
+  if (!customClasses.length) {
+    const empty = document.createElement('p');
+    empty.className = 'custom-class-note';
+    empty.textContent = 'No custom classes yet. Save a CSS class or an HTML snippet to reuse here.';
+    customClassList.append(empty);
+  }
+  customClasses.forEach((entry, index) => {
+    const card = document.createElement('div');
+    card.className = 'class-item';
+    const header = document.createElement('div');
+    header.className = 'class-item-header';
+    const name = document.createElement('span');
+    name.className = 'class-name';
+    name.title = name.textContent = entry.type === 'css' ? '.' + entry.name : entry.name;
+    const kind = document.createElement('span');
+    kind.className = 'custom-class-kind';
+    kind.textContent = entry.type.toUpperCase();
+    const actions = document.createElement('div');
+    actions.className = 'class-actions';
+    function addAction(label, callback) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'apply-btn';
+      button.textContent = label;
+      button.setAttribute('aria-label', `${label} ${entry.name}`);
+      button.addEventListener('click', callback);
+      actions.append(button);
+    }
+    addAction('Edit', () => openCustomClassDialog(index));
+    addAction('Delete', () => {
+      if (!window.confirm(`Delete "${entry.name}" from your custom classes?`)) return;
+      if (storeCustomClasses(customClasses.filter((_, i) => i !== index))) {
+        renderCustomClasses();
+        document.getElementById('custom-class-add').focus();
+        customClassListMessage.textContent = `Deleted ${entry.name}.`;
+      } else {
+        customClassListMessage.textContent = 'Could not save the change in this browser.';
+      }
+    });
+    if (entry.type === 'css') {
+      addAction('Apply', () => applyClass(entry.name, customClassCSS(entry.name, entry.code)));
+    } else {
+      addAction('Insert', () => insertTemplate({ name: entry.name, codeDisplay: customClassHTML(entry.code) }, null, 'custom snippet'));
+    }
+    header.append(name, kind, actions);
+    const preview = document.createElement('iframe');
+    preview.className = 'custom-class-card-preview';
+    preview.title = `Preview of ${name.textContent}`;
+    preview.loading = 'lazy';
+    preview.setAttribute('sandbox', '');
+    preview.referrerPolicy = 'no-referrer';
+    card.append(header, preview);
+    customClassList.append(card);
+    setCustomClassPreview(preview, entry);
+  });
+}
+
+function customClassCSS(name, code) {
+  // Use the browser's parser to distinguish complete rules from declarations.
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(stripAtImports(code));
+  if (sheet.cssRules.length) return code.replace(/<(?=\/style[\s/>])/gi, '\\3c ');
+  const style = document.createElement('div').style;
+  style.cssText = code;
+  if (!style.length) return '';
+  return `.${name} {\n${style.cssText}\n}`.replace(/<(?=\/style[\s/>])/gi, '\\3c ');
+}
+
+function customClassHTML(code) {
+  const holder = parseBioHTML(code);
+  function clean(fragment) {
+    for (const element of fragment.querySelectorAll('*')) {
+      for (const { name, value } of [...element.attributes]) {
+        if (/^on/i.test(name) || ['autofocus', 'ping', 'srcdoc'].includes(name) ||
+            (['href', 'xlink:href', 'src', 'action', 'formaction', 'poster', 'background'].includes(name) &&
+             !isSafeURL(value, !['href', 'xlink:href', 'action', 'formaction'].includes(name)))) {
+          element.removeAttribute(name);
+        }
+      }
+      if (element.localName === 'template' && element.content) clean(element.content);
+    }
+  }
+  clean(holder.content);
+  return holder.innerHTML;
+}
+
+function updateCustomClassFields() {
+  const isCSS = customClassType.value === 'css';
+  document.getElementById('custom-class-name-label').textContent = isCSS ? 'Class name' : 'Snippet name';
+  document.getElementById('custom-class-code-label').textContent = isCSS ? 'CSS code' : 'HTML code';
+  document.getElementById('custom-class-hint').textContent = isCSS
+    ? 'Enter declarations like color: gold; or a rule like .my-class { color: gold; }. Use Apply on selected text.'
+    : 'Paste an HTML fragment. Use Insert to add it to your bio.';
+  customClassName.placeholder = isCSS ? 'my-class' : 'My bio card';
+  customClassCode.placeholder = isCSS ? 'color: gold;\nfont-weight: bold;' : '<div>My bio card</div>';
+}
+
+function setCustomClassPreview(frame, { name, type, code }) {
+  const sampleName = customClassNamePattern.test(name) ? name : 'custom-class';
+  const html = type === 'css'
+    ? `<style>:where(p) { margin: 0; }\n${customClassCSS(sampleName, code)}</style>${getClassSampleHTML(sampleName, false)}`
+    : customClassHTML(code) || '<p>Your HTML preview will appear here.</p>';
+  frame.style.background = previewBg;
+  frame.srcdoc = buildTemplatePreviewDoc(html);
+}
+
+function renderCustomClassPreview() {
+  document.getElementById('custom-class-background').textContent = previewBgSelect.selectedOptions[0]?.textContent || 'Custom';
+  setCustomClassPreview(customClassPreview, {
+    name: customClassName.value.trim().replace(/^\./, ''),
+    type: customClassType.value,
+    code: customClassCode.value.trim()
+  });
+}
+
+function queueCustomClassPreview() {
+  clearTimeout(customClassPreviewTimer);
+  if (!customClassDialog.open && activeTab !== 'custom') return;
+  customClassPreviewTimer = setTimeout(() => {
+    if (customClassDialog.open) renderCustomClassPreview();
+    if (activeTab === 'custom') {
+      customClassList.querySelectorAll('.custom-class-card-preview').forEach((frame, index) => {
+        setCustomClassPreview(frame, customClasses[index]);
+      });
+    }
+  }, 150);
+}
+
+function openCustomClassDialog(index = -1) {
+  editingCustomClass = index;
+  const entry = customClasses[index];
+  document.getElementById('custom-class-title').textContent = entry ? 'Edit custom class' : 'Create a new custom class';
+  customClassName.value = entry?.name || '';
+  customClassType.value = entry?.type || 'css';
+  customClassCode.value = entry?.code || '';
+  customClassMessage.hidden = true;
+  updateCustomClassFields();
+  renderCustomClassPreview();
+  customClassDialog.showModal();
+}
+
+document.getElementById('custom-class-add').addEventListener('click', () => openCustomClassDialog());
+document.getElementById('custom-class-cancel').addEventListener('click', () => customClassDialog.close());
+customClassDialog.addEventListener('close', () => {
+  if (customClassDialog.open) return;
+  customClassPreview.removeAttribute('srcdoc');
+});
+const queueCustomClassDialogPreview = debounce(() => {
+  if (customClassDialog.open) renderCustomClassPreview();
+}, 150);
+customClassForm.addEventListener('input', () => { customClassMessage.hidden = true; queueCustomClassDialogPreview(); });
+customClassType.addEventListener('change', updateCustomClassFields);
+customClassForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const type = customClassType.value;
+  const inputName = customClassName.value.trim();
+  const name = type === 'css' ? inputName.replace(/^\./, '') : inputName;
+  const code = customClassCode.value.trim();
+  function showError(message, field) {
+    customClassMessage.textContent = message;
+    customClassMessage.hidden = false;
+    field?.focus();
+  }
+  if (!name || (type === 'css' && !customClassNamePattern.test(name))) {
+    return showError(type === 'css' ? 'Enter a CSS class name like my-class.' : 'Enter a snippet name.', customClassName);
+  }
+  if (customClasses.some((entry, index) => index !== editingCustomClass && entry.type === type && entry.name === name)) {
+    return showError('That name is already saved for this code type.', customClassName);
+  }
+  if (type === 'css') {
+    const css = customClassCSS(name, code);
+    if (!css || !parseCSSClasses(css).some(entry => entry.name === name)) {
+      return showError(`Enter CSS declarations or a rule that targets .${name}.`, customClassCode);
+    }
+  } else if (!customClassHTML(code).trim()) {
+    return showError('Enter an HTML snippet with content to insert.', customClassCode);
+  }
+  const entries = [...customClasses];
+  entries[editingCustomClass < 0 ? entries.length : editingCustomClass] = { name, type, code };
+  if (!storeCustomClasses(entries)) {
+    return showError('Could not save locally. Check that browser storage is available and try again.');
+  }
+  customClassDialog.close();
+  renderCustomClasses();
+  document.getElementById('custom-class-add').focus();
+  customClassListMessage.textContent = `Saved ${name} in this browser.`;
+});
+
 
 
 function applyLoadedCSS(css, sourceLabel) {
@@ -9561,6 +10222,7 @@ function applyLoadedCSS(css, sourceLabel) {
   applyTabFilter();
   updatePreview();
   if (typeof refreshTemplatePreviews === 'function') refreshTemplatePreviews();
+  queueCustomClassPreview();
 }
 
 function loadBundledCSS() {
@@ -9592,7 +10254,7 @@ const imageAltIn  = document.getElementById('image-alt-input');
 
 function openImageModal() {
 
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (sel && sel.rangeCount && !sel.isCollapsed) {
     imageAltIn.value = sel.toString();
     pushUndo();
@@ -9620,7 +10282,7 @@ document.getElementById('image-modal-insert').addEventListener('click', () => {
   img.src = url;
   img.alt = imageAltIn.value.trim();
 
-  const sel2 = window.getSelection();
+  const sel2 = editorDoc.getSelection();
   if (sel2 && sel2.rangeCount) {
     const r = sel2.getRangeAt(0);
     r.deleteContents();
@@ -9641,7 +10303,7 @@ const linkTextIn = document.getElementById('link-text-input');
 const linkUrlIn  = document.getElementById('link-url-input');
 
 function openLinkModal() {
-  const sel = window.getSelection();
+  const sel = editorDoc.getSelection();
   if (sel && sel.rangeCount && !sel.isCollapsed) {
     linkTextIn.value = sel.toString();
     pushUndo();
@@ -9673,7 +10335,7 @@ document.getElementById('link-modal-insert').addEventListener('click', () => {
   a.textContent = text;
   a.target = '_blank';
   a.rel = 'noopener noreferrer';
-  const sel2 = window.getSelection();
+  const sel2 = editorDoc.getSelection();
   if (sel2 && sel2.rangeCount) {
     const r = sel2.getRangeAt(0);
     r.deleteContents();
@@ -9730,16 +10392,13 @@ function normalizeTemplates(raw) {
       .map(label => label.trim())
       .filter(Boolean))];
     const description = typeof entry.description === 'string' ? entry.description.trim() : '';
-    const codeDisplay = normalizeTemplateCode(codeRaw);
-    const cleanHTML = sanitizeHTML(compactHTML(codeRaw));
+    const codeDisplay = parseBioHTML(normalizeTemplateCode(codeRaw)).innerHTML;
     results.push({
       id: index,
       name,
       categories,
       description,
-      code: codeRaw,
       codeDisplay,
-      cleanHTML,
       nameLower: name.toLowerCase(),
       categoriesLower: categories.map(label => label.toLowerCase()),
       descLower: description.toLowerCase(),
@@ -9806,13 +10465,11 @@ async function copyTemplateCode(code, button) {
   }
 }
 
-function insertTemplate(tpl, button) {
-  const cleanHTML = sanitizeHTML(compactHTML(tpl.code));
-  const holder = document.createElement('template');
-  holder.innerHTML = cleanHTML;
-  const nodes = [...holder.content.childNodes];
+function insertTemplate(tpl, button, kind = 'template') {
+  const frag = parseBioHTML(tpl.codeDisplay).content;
+  const nodes = [...frag.childNodes];
   if (!nodes.length) {
-    statusEl.textContent = `Template "${tpl.name}" has no insertable HTML`;
+    statusEl.textContent = `No insertable HTML in ${kind} "${tpl.name}"`;
     return;
   }
 
@@ -9822,21 +10479,19 @@ function insertTemplate(tpl, button) {
   suppressSelectionTimer = setTimeout(() => { suppressSelectionStatus = false; }, 150);
 
   const hasBlock = nodes.some(isBlockish);
-  const frag = document.createDocumentFragment();
-  nodes.forEach(n => frag.appendChild(n));
   const lastInserted = nodes[nodes.length - 1];
 
   const hasValidRange = !!(savedRange && richEditor.contains(savedRange.commonAncestorContainer));
 
   if (!hasBlock && hasValidRange) {
     richEditor.focus();
-    const sel = window.getSelection();
+    const sel = editorDoc.getSelection();
     sel.removeAllRanges();
     sel.addRange(savedRange.cloneRange());
     const range = sel.getRangeAt(0);
     range.deleteContents();
     range.insertNode(frag);
-    const caret = document.createRange();
+    const caret = editorDoc.createRange();
     caret.setStartAfter(lastInserted);
     caret.collapse(true);
     sel.removeAllRanges();
@@ -9856,7 +10511,7 @@ function insertTemplate(tpl, button) {
       richEditor.appendChild(frag);
     }
     richEditor.focus();
-    const caret = document.createRange();
+    const caret = editorDoc.createRange();
     if (lastInserted.nodeType === 1 && lastInserted.tagName !== 'HR' && lastInserted.tagName !== 'IMG') {
       caret.selectNodeContents(lastInserted);
       caret.collapse(false);
@@ -9864,14 +10519,14 @@ function insertTemplate(tpl, button) {
       caret.setStartAfter(lastInserted);
       caret.collapse(true);
     }
-    const sel = window.getSelection();
+    const sel = editorDoc.getSelection();
     sel.removeAllRanges();
     sel.addRange(caret);
     savedRange = caret.cloneRange();
   } else {
     richEditor.appendChild(frag);
     richEditor.focus();
-    const caret = document.createRange();
+    const caret = editorDoc.createRange();
     if (lastInserted.nodeType === 1 && lastInserted.tagName !== 'HR' && lastInserted.tagName !== 'IMG') {
       caret.selectNodeContents(lastInserted);
       caret.collapse(false);
@@ -9879,7 +10534,7 @@ function insertTemplate(tpl, button) {
       caret.setStartAfter(lastInserted);
       caret.collapse(true);
     }
-    const sel = window.getSelection();
+    const sel = editorDoc.getSelection();
     sel.removeAllRanges();
     sel.addRange(caret);
     savedRange = caret.cloneRange();
@@ -9889,10 +10544,9 @@ function insertTemplate(tpl, button) {
     lastInserted.scrollIntoView({ block: 'nearest' });
   }
 
-  normalizeEditorContent();
   syncOutput();
   saveSelection();
-  statusEl.textContent = `Inserted template "${tpl.name}"`;
+  statusEl.textContent = `Inserted ${kind} "${tpl.name}"`;
 
   if (button) {
     button.textContent = 'Inserted!';
@@ -9969,7 +10623,7 @@ function buildTemplateCard(tpl) {
   iframe.setAttribute('sandbox', 'allow-same-origin');
   iframe.setAttribute('referrerpolicy', 'no-referrer');
   iframe.title = tpl.name + ' preview';
-  iframe.dataset.previewHtml = tpl.cleanHTML;
+  iframe.dataset.previewHtml = tpl.codeDisplay;
   iframe.addEventListener('load', () => {
     fitPreviewIframe(iframe);
     let isPreviewDoc = false;
@@ -10075,11 +10729,13 @@ templatesCloseBtn.addEventListener('click', () => setTemplatesPanelOpen(false));
 templatesRefreshBtn.addEventListener('click', reloadTemplates);
 templatesSearch.addEventListener('input', debounce(renderTemplatesList, 150));
 templatesCategory.addEventListener('change', renderTemplatesList);
-document.addEventListener('keydown', e => {
+function handleTemplatesEscape(e) {
   if (e.key === 'Escape' && palettePanel.hidden && templatesPanel.classList.contains('open')) {
     setTemplatesPanelOpen(false);
   }
-});
+}
+document.addEventListener('keydown', handleTemplatesEscape);
+editorDoc.addEventListener('keydown', handleTemplatesEscape);
 
 if (Array.isArray(window.JAI_BIO_TEMPLATES)) {
   applyLoadedTemplates(window.JAI_BIO_TEMPLATES, 'templates.js');
@@ -10089,6 +10745,10 @@ if (Array.isArray(window.JAI_BIO_TEMPLATES)) {
 }
 
 checkForDraft();
+}
+
+richEditorFrame.addEventListener('load', initBuilder);
+initBuilder();
 </script>
 </body>
 </html>
