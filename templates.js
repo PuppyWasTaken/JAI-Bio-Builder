@@ -4,7 +4,7 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     categories: ['Gallery','JAI Default Styling'],
     description: 'Left to Right scrollable gallery for images. Replace the images with links from your media library.',
     code: `
-<p class="_groupTabs_4cue2_97">
+<p class="_groupTabs_13fzq_97">
     <a target="_blank" rel="noopener noreferrer" class="_loadingSlide_1jy7t_38" href="1"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"></a>
     <a target="_blank" rel="noopener noreferrer" class="_loadingSlide_1jy7t_38" href="2"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"></a>
     <a target="_blank" rel="noopener noreferrer" class="_loadingSlide_1jy7t_38" href="3"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"></a>
