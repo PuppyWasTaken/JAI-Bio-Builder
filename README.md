@@ -12,6 +12,7 @@ Bug reports and feature requests can be submitted here: https://forms.gle/kJ8npm
 
 Thanks:
 - Ace (@aceeenvw) - Suggestions (lightmode/themes, preview sample text, resizable windows, compact toolbar, HTML Jump button) & Bug Fixes
+- Tiger (@tigerdropped) - Font list
 - Jiggy, Nini - Suggestions (Favouriting classes)
 - Harper - Suggestions (Autosave draft)
 - Decou - Suggestions (preview background customizer)
