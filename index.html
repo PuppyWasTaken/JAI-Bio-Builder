@@ -1252,6 +1252,34 @@ footer {
       flex-shrink: 0;
     }
 
+    #fonts-toggle { font: 19px Cambria, "Cambria Math", serif; }
+    #font-dialog {
+      margin: auto;
+      width: min(420px, calc(100% - 24px));
+      max-height: calc(100% - 24px);
+      overflow: auto;
+      padding: 16px;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 10px;
+      background: var(--ui-surface);
+      color: var(--ui-text);
+    }
+    #font-dialog::backdrop { background: rgb(0 0 0 / .55); }
+    #font-form { display: grid; gap: 10px; font-size: 13px; }
+    #font-search, #font-list, #font-sample {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 6px;
+      background: var(--ui-input);
+      color: var(--ui-text);
+    }
+    #font-sample { min-height: 50px; font-size: 22px; overflow-wrap: anywhere; }
+    #font-dialog a { color: var(--ui-text); text-decoration: underline; }
+    .font-dialog-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .font-dialog-actions .tb-btn { width: auto; padding: 0 10px; font-size: 13px; }
+    .font-dialog-actions .tb-btn:disabled { opacity: .55; cursor: default; }
+
     #font-size-display {
       width: 50px !important;
       height: 30px !important;
@@ -1644,6 +1672,7 @@ footer {
     <button class="tb-btn" id="font-dec" title="Decrease font size" aria-label="Decrease font size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"></path></svg></button>
     <input id="font-size-display" type="text" value="—" title="Type a size and press Enter" aria-label="Font size">
     <button class="tb-btn" id="font-inc" title="Increase font size" aria-label="Increase font size"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></button>
+    <button class="tb-btn" id="fonts-toggle" type="button" title="Fonts" aria-label="Fonts" aria-haspopup="dialog" aria-controls="font-dialog">𝒇</button>
   </div>
   <div class="tb-group" title="Text alignment">
     <span class="tb-label">Align</span>
@@ -1684,6 +1713,22 @@ footer {
     <button class="header-collapse-btn" id="header-collapse-btn" type="button" aria-label="Collapse header" aria-expanded="true" title="Collapse header"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button>
   </div>
 </div>
+
+<dialog id="font-dialog" aria-labelledby="font-heading" aria-describedby="font-help">
+  <form id="font-form">
+    <h2 id="font-heading">Fonts</h2>
+    <p id="font-help"></p>
+    <input id="font-search" type="search" placeholder="Search fonts or categories…" aria-label="Search fonts or categories" autocomplete="off" autofocus>
+    <select id="font-list" size="7" aria-label="Font family"></select>
+    <p id="font-sample" aria-label="Font preview"></p>
+    <p id="font-note"></p>
+    <p>Font catalog by <a href="https://tigerdropped.github.io/tigerfonts/" target="_blank" rel="noopener noreferrer">Tigerfonts ↗</a></p>
+    <div class="font-dialog-actions">
+      <button id="font-cancel" class="tb-btn" type="button">Cancel</button>
+      <button id="font-apply" class="tb-btn" type="submit">Apply font</button>
+    </div>
+  </form>
+</dialog>
 
 <section id="palette-panel" aria-labelledby="palette-heading" hidden>
   <div class="palette-row" id="palette-drag-handle" title="Drag to move the palette window">
@@ -1726,7 +1771,7 @@ footer {
 
     <div id="editor-pane">
       <div class="pane-label">Edit</div>
-      <iframe id="rich-editor-frame" title="Rich text editor" sandbox="allow-same-origin" referrerpolicy="no-referrer" srcdoc="<!doctype html><html lang='en'><head><meta charset='utf-8'><style>
+    <iframe id="rich-editor-frame" title="Rich text editor" sandbox="allow-same-origin" referrerpolicy="no-referrer" srcdoc="<!doctype html><html lang='en'><head><meta charset='utf-8'><style>
         *,*::before,*::after{box-sizing:border-box}
         html,body{height:100%;margin:0}
         #rich-editor{min-height:100%;padding:20px 24px;outline:none;font:15px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
@@ -6452,6 +6497,14 @@ if (!richEditor) return;
 richEditorFrame.removeEventListener('load', initBuilder);
 const editorWindow = editorDoc.defaultView;
 
+// Load the catalog's web fonts for the builder only; exports use JanitorAI's fonts.
+const FONT_STYLESHEETS = [
+  'https://tigerdropped.github.io/tigerfonts/fonts.css',
+  'https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap'
+];
+const fontStylesheetLinks = FONT_STYLESHEETS.map(href => `<link rel="stylesheet" href="${href}">`).join('');
+editorDoc.head.insertAdjacentHTML('beforeend', fontStylesheetLinks);
+
 // An editable link should not navigate away from the editor document.
 function preventEditorLinkNavigation(event) {
   if (event.target.closest?.('a[href], area[href], a[*|href]')) event.preventDefault();
@@ -7481,7 +7534,7 @@ function buildDoc(bodyHTML, bodyCSS) {
   const canvasCSS = `html,body{margin:0;width:100%;min-height:100%;}html{background:${previewBg};background-repeat:no-repeat;background-size:100% 100%;}body{width:auto;max-width:100%;min-width:0;min-height:100vh;background:${previewBg};background-repeat:no-repeat;background-size:100% 100%;}`;
 
   const htmlBg = String(previewBg).replace(/"/g, '&quot;');
-  return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8"><style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}</style></head><body>${bodyHTML}</body></html>`;
+  return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8">${fontStylesheetLinks}<style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}</style></head><body>${bodyHTML}</body></html>`;
 }
 
 
@@ -8852,6 +8905,100 @@ function restoreSelection() {
   sel.addRange(savedRange);
   return true;
 }
+
+// Tigerfonts catalog, grouped by its original categories.
+const fontGroups = [
+  ['Sans-Serif', 'sans-serif', 'Aldrich|Alegreya Sans SC|DM Sans|Inter|Jua|Jura|Lato|Lexend|Mitr|Montserrat|Montserrat Alternates|Noto Sans JP|Noto Sans KR|Noto Sans SC|Pangolin|Playpen Sans Hebrew|Poppins|Raleway|Roboto|Roboto Condensed|Share Tech'],
+  ['Serif', 'serif', 'Abril Fatface|Aladin|Berkshire Swash|Cardo|Cinzel|Crimson Text|DM Serif Text|Fraunces|Tagesschrift'],
+  ['Display', 'sans-serif', 'Black Ops One|Chango|Cherry Bomb One|Graduate|Fascinate|Lobster|Monoton|Notable|Orbitron|Pirata One|Rubik Glitch|Sigmar One'],
+  ['Cursive', 'cursive', 'Dancing Script|Oleo Script|Pacifico|Petit Formal Script'],
+  ['Decorative', 'fantasy', 'Cinzel Decorative|Caveat|Caveat Brush|Courgette|Grenze Gotisch|Jim Nightshade|Lacquer|Rock Salt|Sunshiney'],
+  ['Monospace', 'monospace', 'Courier Prime|Cutive Mono|Special Elite'],
+  ['Pixel', 'monospace', 'DotGothic16|Jacquard 12|Jacquard 24|Silkscreen|Pixelify Sans|Press Start 2P|VT323'],
+  ['System', '', 'cursive|fangsong|fantasy|math|monospace|sans-serif|serif|system-ui|ui-monospace|ui-rounded|ui-sans-serif|ui-serif'],
+  ['Do Not Use', 'sans-serif', 'Linefont']
+];
+const fontFamilies = new Map();
+const fontsToggle = document.getElementById('fonts-toggle');
+const fontDialog = document.getElementById('font-dialog');
+const fontSearch = document.getElementById('font-search');
+const fontList = document.getElementById('font-list');
+const fontSample = document.getElementById('font-sample');
+const fontApply = document.getElementById('font-apply');
+let fontRange = null;
+let fontPreviewLoaded = false;
+
+function updateFontSample() {
+  const family = fontFamilies.get(fontList.value);
+  fontSample.style.fontFamily = family || '';
+  fontSample.textContent = family
+    ? fontRange?.toString().trim().slice(0, 120) || 'The quick brown fox jumps over the lazy dog.'
+    : 'No matching fonts.';
+  document.getElementById('font-note').textContent = fontList.value === 'Linefont'
+    ? 'Tigerfonts marks Linefont “Do Not Use”: it displays line symbols instead of normal text.' : '';
+  fontApply.disabled = !family || !fontRange;
+}
+
+function filterFonts() {
+  const previous = fontList.value;
+  const query = fontSearch.value.trim().toLowerCase();
+  fontList.replaceChildren();
+  for (const [category, fallback, names] of fontGroups) {
+    const group = document.createElement('optgroup');
+    group.label = category;
+    for (const name of names.split('|')) {
+      const family = fallback ? `"${name}", ${fallback}` : name;
+      fontFamilies.set(name, family);
+      if (`${name} ${category}`.toLowerCase().includes(query)) group.append(new Option(name));
+    }
+    if (group.children.length) fontList.append(group);
+  }
+  if ([...fontList.options].some(option => option.value === previous)) fontList.value = previous;
+  else if (fontList.options.length) fontList.selectedIndex = 0;
+  updateFontSample();
+}
+
+fontsToggle.addEventListener('mousedown', event => {
+  const selection = editorDoc.getSelection();
+  if (selection?.rangeCount && richEditor.contains(selection.getRangeAt(0).commonAncestorContainer)) saveSelection();
+  event.preventDefault();
+});
+fontsToggle.addEventListener('click', () => {
+  fontRange = savedRange && richEditor.contains(savedRange.commonAncestorContainer) && savedRange.toString().trim()
+    ? savedRange.cloneRange() : null;
+  document.getElementById('font-help').textContent = fontRange
+    ? 'Choose a font for the selected text.' : 'Select text in the editor first to apply a font. You can still browse and preview fonts here.';
+  if (!fontPreviewLoaded) {
+    document.head.insertAdjacentHTML('beforeend', fontStylesheetLinks);
+    fontPreviewLoaded = true;
+  }
+  fontSearch.value = '';
+  filterFonts();
+  fontDialog.showModal();
+});
+fontSearch.addEventListener('input', filterFonts);
+fontList.addEventListener('change', updateFontSample);
+document.getElementById('font-cancel').addEventListener('click', () => fontDialog.close());
+fontDialog.addEventListener('close', () => {
+  if (!fontDialog.open) fontRange = null;
+});
+document.getElementById('font-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const family = fontFamilies.get(fontList.value);
+  if (!family || !fontRange || !richEditor.contains(fontRange.commonAncestorContainer)) return;
+  savedRange = fontRange;
+  fontDialog.close();
+  if (!restoreSelection()) return;
+  pushUndo();
+  editorDoc.execCommand('styleWithCSS', false, true);
+  try {
+    editorDoc.execCommand('fontName', false, family);
+  } finally {
+    editorDoc.execCommand('styleWithCSS', false, false);
+  }
+  syncOutput();
+  saveSelection();
+});
 
 function updateFontSizeDisplay() {
   if (!savedRange || savedRange.collapsed) { fontSizeDisp.value = '—'; return; }
