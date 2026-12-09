@@ -116,7 +116,7 @@ some text goes here if you want
     categories: ['Text Containers','JAI Default Styling'],
     description: 'Dark background with text on either end.',
     code: `
-<p class="_created_1ls15_6 _iosStatusLine_1s17f_223"><strong>Title</strong>Description</p>
+<p class="_created_1ls15_6 _iosStatusLine_911va_223"><strong>Title</strong>Description</p>
 `
   },
   {
@@ -124,7 +124,7 @@ some text goes here if you want
     categories: ['Text Containers','Buttons','JAI Default Styling'],
     description: 'Dark background with text on one end, a link or tag on the other end.',
     code: `
-<p class="div _iosStatusSection_911va_208 _iosStatusLine_1s17f_223">Title <a class="div Btn2-purple pp-pg-total" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link</span></a></p>
+<p class="div _iosStatusSection_911va_208 _iosStatusLine_911va_223">Title <a class="div Btn2-purple pp-pg-total" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link</span></a></p>
 `
   },
   {
