@@ -17,7 +17,7 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     categories: ['Gallery','JAI Default Styling'],
     description: 'Up and down scrollable gallery for images. Replace the images with links from your media library.',
     code: `
-<p class="_notificationsList_1jwi8_233">
+<p class="_notificationsList_ubrhm_233">
   <img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp">
   <img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp">
   <img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp">
@@ -42,10 +42,10 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     description: 'Pale white, semi-transparent buttons to use for clickable links or tags.',
     code: `
 <p class="_publicChats_1lzk6_1113">
-  <a class="_appModalBadge_xxqvx_134" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link 1</span></a>
-  <a class="_appModalBadge_xxqvx_134" href="2"><span style="color:rgb(255, 255, 255)">Tag/Link 2</span></a>
-  <a class="_appModalBadge_xxqvx_134" href="3"><span style="color:rgb(255, 255, 255)">Tag/Link 3</span></a>
-  <a class="_appModalBadge_xxqvx_134" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
+  <a class="_appModalBadge_tl8dj_133" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link 1</span></a>
+  <a class="_appModalBadge_tl8dj_133" href="2"><span style="color:rgb(255, 255, 255)">Tag/Link 2</span></a>
+  <a class="_appModalBadge_tl8dj_133" href="3"><span style="color:rgb(255, 255, 255)">Tag/Link 3</span></a>
+  <a class="_appModalBadge_tl8dj_133" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
 </p>
 `
   },
@@ -104,10 +104,10 @@ some text goes here if you want
     description: 'Purple bordered, semi-transparent purple tag or link buttons',
     code: `
 <p class="_headerRow_oulj1_17">
-  <a class="_bonus_1pa8q_480" href="1"><span style="color: rgb(255, 255, 255);">Tag 1</span></a>
-  <a class="_bonus_1pa8q_480" href="2"><span style="color: rgb(255, 255, 255);">Tag 2</span></a>
-  <a class="_bonus_1pa8q_480" href="3"><span style="color: rgb(255, 255, 255);">Tag 3</span></a>
-  <a class="_bonus_1pa8q_480" href="4"><span style="color: rgb(255, 255, 255);">Tag 4</span></a>
+  <a class="_bonus_vzl5p_497" href="1"><span style="color: rgb(255, 255, 255);">Tag 1</span></a>
+  <a class="_bonus_vzl5p_497" href="2"><span style="color: rgb(255, 255, 255);">Tag 2</span></a>
+  <a class="_bonus_vzl5p_497" href="3"><span style="color: rgb(255, 255, 255);">Tag 3</span></a>
+  <a class="_bonus_vzl5p_497" href="4"><span style="color: rgb(255, 255, 255);">Tag 4</span></a>
 </p>
 `
   },
@@ -124,7 +124,7 @@ some text goes here if you want
     categories: ['Text Containers','Buttons','JAI Default Styling'],
     description: 'Dark background with text on one end, a link or tag on the other end.',
     code: `
-<p class="div _iosStatusSection_1s17f_208 _iosStatusLine_1s17f_223">Title <a class="div Btn2-purple pp-pg-total" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link</span></a></p>
+<p class="div _iosStatusSection_911va_208 _iosStatusLine_1s17f_223">Title <a class="div Btn2-purple pp-pg-total" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link</span></a></p>
 `
   },
   {
@@ -132,7 +132,7 @@ some text goes here if you want
     	categories: ['Text Containers','JAI Default Styling'],
     description: 'A simple dark panel with a subtle border and rounded corners.',
     code: `
-  <p class="_iosStatusSection_1s17f_208">
+  <p class="_iosStatusSection_911va_208">
     <span style="color:#f786f4;font-size:1.1em">ABOUT</span>
     <br>
     Write your character description here.
@@ -144,7 +144,7 @@ some text goes here if you want
     categories: ['Text Containers','JAI Default Styling'],
     description: 'A heading separated from its body text.',
     code: `
-  <p class="_iosStatusSection_1s17f_208">
+  <p class="_iosStatusSection_911va_208">
     <span style="color:#f786f4;font-size:1.15em">01 | PERSONALITY</span>
     <br>
     <span style="color:#ffffff80;font-size:0.8em">A LITTLE ABOUT THE CHARACTER</span>
@@ -159,7 +159,7 @@ some text goes here if you want
 	categories: ['Text Containers','JAI Default Styling'],
   description: 'A red-tinted alert box suitable for content warnings or disclaimers.',
   code: `
-<p class="_moderationBlock_1s17f_320 _moderationReason_1s17f_405">
+<p class="_moderationBlock_911va_320 _moderationReason_911va_405">
   <span style="color:#f87171;font-size:0.75em">⚠ CONTENT WARNING</span>
   This character contains mature themes, violence, manipulation, and potentially disturbing subject
   matter.
@@ -198,7 +198,7 @@ some text goes here if you want
   categories: ['Text Containers', 'Buttons','JAI Default Styling'],
   description: 'A dark dossier-inspired character information panel.',
   code: `
-<p class="_iosStatusSection_1s17f_208">
+<p class="_iosStatusSection_911va_208">
   <span style="color:#d4af37;font-size:0.7em">ARCHIVE / CLASSIFIED DOCUMENT</span>
   <br><br>
   <span style="color:#f87171;font-size:1.3em">SUBJECT: UNKNOWN</span>
@@ -222,7 +222,7 @@ some text goes here if you want
 	categories: ['Text Containers','JAI Default Styling'],
   description: 'A green terminal-inspired character information box.',
   code: `
-<p class="_iosStatusSection_1s17f_208">
+<p class="_iosStatusSection_911va_208">
   <span style="color:#92ff77;font-size:0.8em">SYSTEM INITIALIZED...</span>
   <br><br>
   <span style="color:#92ff77">></span> USER PROFILE LOADED
@@ -242,7 +242,7 @@ some text goes here if you want
 	categories: ['Text Containers','JAI Default Styling'],
   description: 'A simple quote panel with attribution.',
   code: `
-<p class="_iosStatusSection_1s17f_208" style="text-align:center">
+<p class="_iosStatusSection_911va_208" style="text-align:center">
   <span style="color:#f9a4f7;font-size:1.4em">“</span>
   <br>
   <span style="color:#ffffff;font-size:1.05em">
