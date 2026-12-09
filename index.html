@@ -183,6 +183,9 @@ img {
       flex: 1; border: none; width: 100%; max-width: 100%; min-width: 0;
     }
 
+    #preview-pane > .pane-label { flex-wrap: wrap; gap: 6px; }
+    #live-preview-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    #live-preview-toggle { margin: 0; accent-color: var(--ui-accent); cursor: pointer; }
     #preview-bg-controls { display: flex; align-items: center; gap: 6px; min-width: 0; }
     #preview-bg-controls label { font-size: 10px; color: #b0b7bf; white-space: nowrap; }
     #preview-background {
@@ -1811,7 +1814,10 @@ footer {
 
     <div id="preview-pane">
       <div class="pane-label">
-        Preview
+        <label id="live-preview-label" for="live-preview-toggle">
+          Preview
+          <input type="checkbox" id="live-preview-toggle" aria-label="Live preview" aria-controls="preview-frame" checked>
+        </label>
         <div id="preview-bg-controls">
           <label for="preview-background">Background</label>
           <select id="preview-background" title="Preview background">
@@ -7620,6 +7626,10 @@ function isSafeURL(value, imageContext) {
   } catch (e) { return false; }
 }
 
+// ViewCharacterWrapper provides this class on the character page, but it can be
+// absent from both CSS snapshots used by the builder.
+const BIO_OVERLAY_CSS = '.overlay{position:absolute;inset:0;border:3px solid var(--border-color);border-radius:10px;pointer-events:none}';
+
 let _docCSSSource = null, _docCSS = '';
 function getDocCSS() {
   if (_docCSSSource !== rawCSS) {
@@ -7630,32 +7640,48 @@ function getDocCSS() {
     });
 
     const noRootCSS = cleanCSS.replace(/:root\s*\{[^}]*\}/, '');
-    _docCSS = importLines.join('\n') + '\n' + ROOT_VARS + '\n' + noRootCSS;
+    _docCSS = [...importLines, ROOT_VARS, BIO_OVERLAY_CSS, noRootCSS].join('\n');
     _docCSSSource = rawCSS;
   }
   return _docCSS;
 }
 
-function buildDoc(bodyHTML, bodyCSS) {
+function buildDoc(bodyHTML, bodyCSS, extraCSS = '') {
   const fullCSS = getDocCSS();
   const canvasCSS = `html,body{margin:0;width:100%;min-height:100%;}html{background:${previewBg};background-repeat:no-repeat;background-size:100% 100%;}body{width:auto;max-width:100%;min-width:0;min-height:100vh;background:${previewBg};background-repeat:no-repeat;background-size:100% 100%;}`;
 
   const htmlBg = String(previewBg).replace(/"/g, '&quot;');
-  return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8">${fontStylesheetLinks}<style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}</style></head><body>${bodyHTML}</body></html>`;
+  return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">${fontStylesheetLinks}<style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}${extraCSS}</style></head><body>${bodyHTML}</body></html>`;
 }
 
+function buildBioPreviewDoc(html) {
+  // Use the character page's description and Markdown styles in the preview.
+  return buildDoc(
+    `<div class="bio-preview-card _description_isbad_514"><div class="_flush_1el12_33">${html}</div></div>`,
+    'font-family:var(--font-family-primary),sans-serif;line-height:var(--chakra-lineHeights-base);color:#fff;',
+    `.bio-preview-card{width:100%;background:${previewBg};text-align:left;}
+     @media (width<768px){.bio-preview-card{padding-inline:var(--chakra-space-3);}}`
+  );
+}
 
+const livePreviewToggle = document.getElementById('live-preview-toggle');
+const LIVE_PREVIEW_KEY = 'jaiBioBuilder_livePreview';
+try { livePreviewToggle.checked = localStorage.getItem(LIVE_PREVIEW_KEY) !== '0'; } catch (e) {}
 
 let _previewTimer = null;
 function updatePreview() {
   clearTimeout(_previewTimer);
+  if (!livePreviewToggle.checked) return;
   _previewTimer = setTimeout(() => {
-    previewFrame.srcdoc = buildDoc(
-      richEditor.innerHTML,
-      `font-family:system-ui,sans-serif;padding:20px;line-height:1.75;font-size:15px;background:${previewBg};color:#ffffff;`
-    );
+    previewFrame.srcdoc = buildBioPreviewDoc(richEditor.innerHTML);
   }, 300);
 }
+
+livePreviewToggle.addEventListener('change', () => {
+  updatePreview();
+  if (!livePreviewToggle.checked) previewFrame.removeAttribute('srcdoc');
+  try { localStorage.setItem(LIVE_PREVIEW_KEY, livePreviewToggle.checked ? '1' : '0'); } catch (e) {}
+});
 
 const previewBgSelect = document.getElementById('preview-background');
 const bgCustomIn      = document.getElementById('preview-bg-custom');
@@ -7914,6 +7940,20 @@ function formatChildren(parent, depth) {
 function beautifyHTML(html) {
   const tpl = document.createElement('template');
   tpl.innerHTML = html;
+  for (const el of tpl.content.querySelectorAll('[style]')) {
+    const style = el.getAttribute('style');
+    if (style.length <= BEAUTIFY_WIDTH) continue;
+    const declarations = splitCSSList(style, ';', false);
+    if (declarations.length < 2) continue;
+
+    let indent = BEAUTIFY_INDENT;
+    for (let parent = el.parentElement; parent; parent = parent.parentElement) indent += BEAUTIFY_INDENT;
+    const formatted = declarations.map(declaration => declaration.replace(
+      /^[ \t\r\n\f]*(?=[^ \t\r\n\f])/,
+      '\n' + indent
+    )).join(';');
+    el.setAttribute('style', formatted);
+  }
   return formatChildren(tpl.content, 0).join('\n');
 }
 
@@ -7924,23 +7964,27 @@ function getOutputHTML() {
 
 let bundledJaiClassNames;
 
-function splitCSSList(text, separator) {
+function splitCSSList(text, separator, trimParts = true) {
   const parts = [];
   let start = 0, depth = 0, quote = '';
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
     if (char === '\\') { i++; continue; }
     if (quote) { if (char === quote) quote = ''; continue; }
-    if (char === '"' || char === "'") quote = char;
-    else if (char === '(' || char === '[') depth++;
-    else if (char === ')' || char === ']') depth--;
+    if (char === '/' && text[i + 1] === '*') {
+      const end = text.indexOf('*/', i + 2);
+      if (end < 0) break;
+      i = end + 1;
+    } else if (char === '"' || char === "'") quote = char;
+    else if (char === '(' || char === '[' || char === '{') depth++;
+    else if (char === ')' || char === ']' || char === '}') depth--;
     else if (char === separator && depth === 0) {
-      parts.push(text.slice(start, i).trim());
+      parts.push(text.slice(start, i));
       start = i + 1;
     }
   }
-  parts.push(text.slice(start).trim());
-  return parts;
+  parts.push(text.slice(start));
+  return trimParts ? parts.map(part => part.trim()) : parts;
 }
 
 function isStaticBioSelector(selector) {
@@ -8267,10 +8311,16 @@ function refreshBeautifyBtn() {
 }
 refreshBeautifyBtn();
 beautifyBtn.addEventListener('click', () => {
-  beautifyOutput = !beautifyOutput;
+  clearTimeout(_htmlEditTimer);
+  applySourceEdit();
+  const raw = richEditor.innerHTML;
+  const formatted = beautifyHTML(raw);
+  // A warned paste stays verbatim on blur. Beautify should still format it
+  // on the first click, even if the saved preference is already on.
+  beautifyOutput = !beautifyOutput || sourceEditor.value !== formatted;
   try { localStorage.setItem(BEAUTIFY_KEY, beautifyOutput ? '1' : '0'); } catch (e) {}
   refreshBeautifyBtn();
-  if (!sourceWarnings.size) sourceEditor.value = getOutputHTML();
+  sourceEditor.value = beautifyOutput ? formatted : raw;
   refreshSourceLines();
   updateLinkedHighlight();
   statusEl.textContent = beautifyOutput ? 'HTML output beautified' : 'HTML output formatting off';
