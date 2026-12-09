@@ -54,7 +54,7 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
 	categories: ['Text Containers','JAI Default Styling'],
     description: 'White outlined box allowing for short sentences to be put side by side.',
     code: `
-<p class="_iosAlert_1s17f_263">
+<p class="_iosAlert_911va_263">
   <span style="color:rgb(255, 255, 255)">Short sentence 1</span>
   <span style="color:rgb(0, 93, 180)">Short sentence 2</span>
 </p>
@@ -65,12 +65,12 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     categories: ['Text Containers', 'Buttons','JAI Default Styling'],
     description: 'Pale white, Semi-transparent text box with links or tags inside',
     code: `
-<p class="_container_1ayqi_5">
+<p class="_container_1t11f_5">
   <span style="color:rgb(255, 255, 255);font-size:2rem;">Scenario 1 Title</span><br>
   <span style="color:rgb(119, 119, 119);font-size:1rem;">Scenario Description goes here.</span><br><br>
-    <a class="_quickScheduleButton_1s17f_940" href="1">Tag/Link 1</a>
-    <a class="_quickScheduleButton_1s17f_940" href="2">Tag/Link 2</a>
-    <a class="_quickScheduleButton_1s17f_940" href="3">Tag/Link 3</a>
+    <a class="_quickScheduleButton_911va_941" href="1">Tag/Link 1</a>
+    <a class="_quickScheduleButton_911va_941" href="2">Tag/Link 2</a>
+    <a class="_quickScheduleButton_911va_941" href="3">Tag/Link 3</a>
 </p>
 `
   },
@@ -79,7 +79,7 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     categories: ['Text Containers', 'Gallery', 'JAI Default Styling'],
     description: 'Text with a picture next to it.',
     code: `
-<p class="_iosSettingItem_1s17f_46">
+<p class="_iosSettingItem_911va_46">
 some text goes here if you want
   <a class="_box1Desktop_lts0u_33" href="1"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"> </a>
 </p>
@@ -185,7 +185,7 @@ some text goes here if you want
   categories: ['Gallery', 'Text Containers','JAI Default Styling'],
   description: 'A profile-style image followed by descriptive text.',
   code: `
-<p class="_iosSettingItem_1s17f_46">
+<p class="_iosSettingItem_911va_46">
     <a class="_box1Desktop_lts0u_33" href="1"> <img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"> </a><br>
   <br>
   <span style="color:#f786f4;font-size:1.1em">THE CHARACTER</span><br>
