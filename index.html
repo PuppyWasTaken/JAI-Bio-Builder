@@ -1793,7 +1793,7 @@ footer {
       <div class="pane-label">
         HTML Output <span style="font-size:9px;color:#75845c;font-weight:400;text-transform:none;letter-spacing:0">(editable)</span>
         <span class="html-output-actions">
-          <button id="beautify-html-btn" type="button" aria-pressed="false" title="Indent and space out the HTML output">Beautify</button>
+          <button id="beautify-html-btn" type="button" title="Indent and space out the HTML output">Beautify</button>
           <button id="jump-section-btn" type="button" title="Select text or place the caret in Edit, then jump to its HTML">Jump to Section</button>
           <button id="autocomplete-html-btn" type="button" aria-pressed="true" title="Automatically insert closing HTML tags while typing">Auto-close: On</button>
           <button id="inline-styling-btn" type="button" aria-pressed="true" title="Convert user CSS to inline styles when copying or downloading HTML">Inline Style: On</button>
@@ -7957,9 +7957,59 @@ function beautifyHTML(html) {
   return formatChildren(tpl.content, 0).join('\n');
 }
 
+const MINIFY_RAW_TAGS = new Set([...RAW_TAGS, 'iframe', 'listing', 'noembed', 'noframes', 'noscript', 'plaintext', 'xmp']);
+
+function isMinifyBoundary(node, style) {
+  if (node?.nodeType !== Node.ELEMENT_NODE) return false;
+  if (node.localName === 'br') return true;
+  const display = style?.display;
+  return display
+    ? /^(block|flow-root|list-item|flex|grid|table)( |$)/.test(display)
+    : BLOCK_TAGS.has(node.localName);
+}
+
+function minifyChildren(parent, original, style, trimEdges) {
+  const collapse = style?.whiteSpaceCollapse;
+  if (collapse ? collapse !== 'collapse' : /^(pre|break-spaces|var\()/.test(style?.whiteSpace || '')) return;
+
+  const nodes = [...parent.childNodes];
+  // Use the live editor's styles to honor CSS that gives text significant whitespace
+  // or changes whether an element acts as a block.
+  const styles = nodes.map((node, index) => {
+    if (node.nodeType !== Node.ELEMENT_NODE) return null;
+    return original ? editorWindow.getComputedStyle(original.childNodes[index]) : node.style;
+  });
+  nodes.forEach((node, index) => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      let text = node.data.replace(/[ \t\r\n\f]+/g, ' ');
+      if (index === 0 ? trimEdges : isMinifyBoundary(nodes[index - 1], styles[index - 1])) text = text.replace(/^ /, '');
+      if (index === nodes.length - 1 ? trimEdges : isMinifyBoundary(nodes[index + 1], styles[index + 1])) text = text.replace(/ $/, '');
+      if (text) node.data = text;
+      else node.remove();
+      return;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE || node.namespaceURI !== 'http://www.w3.org/1999/xhtml') return;
+
+    const inlineStyle = node.getAttribute('style');
+    if (inlineStyle && /[\r\n]/.test(inlineStyle)) {
+      // Remove declaration indentation without changing spaces inside CSS values.
+      node.setAttribute('style', splitCSSList(inlineStyle, ';', false)
+        .map(declaration => declaration.replace(/^[ \t\r\n\f]+/, '')).join(';'));
+    }
+    if (MINIFY_RAW_TAGS.has(node.localName)) return;
+    if (node.localName === 'template') {
+      minifyChildren(node.content, null, null, true);
+    } else {
+      minifyChildren(node, original?.childNodes[index], styles[index], isMinifyBoundary(node, styles[index]));
+    }
+  });
+}
+
 function getOutputHTML() {
-  const raw = richEditor.innerHTML;
-  return beautifyOutput ? beautifyHTML(raw) : raw;
+  if (beautifyOutput) return beautifyHTML(richEditor.innerHTML);
+  const clone = richEditor.cloneNode(true);
+  minifyChildren(clone, richEditor, editorWindow.getComputedStyle(richEditor), true);
+  return clone.innerHTML;
 }
 
 let bundledJaiClassNames;
@@ -8008,6 +8058,7 @@ function getExportHTML() {
     const jaiClasses = new Set([...bundledJaiClassNames, ...allClasses.map(item => item.name)]);
     inlineBioStyles(clone, sheets, jaiClasses);
   }
+  if (!beautifyOutput) minifyChildren(clone, richEditor, editorWindow.getComputedStyle(richEditor), true);
   removeExportStyles(clone);
   return beautifyOutput ? beautifyHTML(clone.innerHTML) : clone.innerHTML;
 }
@@ -8307,23 +8358,20 @@ document.getElementById('manual-copy-modal').addEventListener('click', e => {
 const beautifyBtn = document.getElementById('beautify-html-btn');
 function refreshBeautifyBtn() {
   beautifyBtn.classList.toggle('active', beautifyOutput);
-  beautifyBtn.setAttribute('aria-pressed', String(beautifyOutput));
+  beautifyBtn.textContent = beautifyOutput ? 'Minify' : 'Beautify';
+  beautifyBtn.title = beautifyOutput ? 'Compact the HTML output' : 'Indent and space out the HTML output';
 }
 refreshBeautifyBtn();
 beautifyBtn.addEventListener('click', () => {
   clearTimeout(_htmlEditTimer);
   applySourceEdit();
-  const raw = richEditor.innerHTML;
-  const formatted = beautifyHTML(raw);
-  // A warned paste stays verbatim on blur. Beautify should still format it
-  // on the first click, even if the saved preference is already on.
-  beautifyOutput = !beautifyOutput || sourceEditor.value !== formatted;
+  beautifyOutput = !beautifyOutput;
   try { localStorage.setItem(BEAUTIFY_KEY, beautifyOutput ? '1' : '0'); } catch (e) {}
   refreshBeautifyBtn();
-  sourceEditor.value = beautifyOutput ? formatted : raw;
+  sourceEditor.value = getOutputHTML();
   refreshSourceLines();
   updateLinkedHighlight();
-  statusEl.textContent = beautifyOutput ? 'HTML output beautified' : 'HTML output formatting off';
+  statusEl.textContent = beautifyOutput ? 'HTML output beautified' : 'HTML output minified';
 });
 
 
