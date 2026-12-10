@@ -1169,6 +1169,70 @@ some text goes here if you want
   <span style="display:inline-flex;align-items:center;gap:.4em;padding:.24em .7em;border:1px solid rgba(132,240,174,.4);border-radius:999px;background:rgba(132,240,174,.14);color:#9df7bf;font-size:.75em;font-weight:700;letter-spacing:.08em;">● ANYPOV · OC</span>
 </p>
 `
+  },
+
+[
+  {
+    name: 'Basic Dropdown',
+    category: 'Dropdowns',
+    description: 'A clean dropdown with a simple bottom border.',
+    code: `
+<details style="margin:0 0 .7em;border-bottom:1px solid #aaa;padding:.5em .3em;color:#333;">
+  <summary style="cursor:pointer;font-weight:bold;letter-spacing:.05em;padding:.3em;">Dropdown Title</summary>
+  <p style="padding:.5rem 0 .5rem;line-height:1.6;">Your dropdown content goes here.</p>
+</details>
+`
+  },
+  {
+    name: 'Dark Box Dropdown',
+    category: 'Dropdowns',
+    description: 'A dark rounded dropdown container with a contrasting summary heading.',
+    code: `
+<details style="margin:0 0 .8em;padding:.8em 1em;border:1px solid #555;border-radius:.6em;background:#222;color:#eee;">
+  <summary style="cursor:pointer;font-weight:bold;color:#d6b58c;">Dropdown Title</summary>
+  <p style="margin:.8em 0 .2em;padding:.6em;background:#303030;border-radius:.4em;line-height:1.5;">Your dropdown content goes here.</p>
+</details>
+`
+  },
+  {
+    name: 'Automatically Open Dropdown',
+    category: 'Dropdowns',
+    description: 'A dropdown that is open by default.',
+    code: `
+<details open style="margin:0 0 .8em;padding:.8em;border:1px solid #b88c9c;border-radius:.5em;background:#f8eaf0;color:#573b48;">
+  <summary style="cursor:pointer;font-weight:bold;padding:.3em;color:#9c526d;">Welcome! (Click to collapse)</summary>
+  <p style="margin:.8em 0 .2em;padding:.6em;border-top:1px solid #d8b8c4;line-height:1.6;">This dropdown is automatically expanded when the page loads. Click the heading to collapse it.</p>
+</details>
+`
+  },
+  {
+    name: 'Accordion Dropdown',
+    category: 'Dropdowns',
+    description: 'Multiple dropdowns grouped with the same name attribute. Opening one closes the others.',
+    code: `
+<details name="sample-accordion" style="margin:0 0 .4em;padding:.7em 1em;border:1px solid #8e7661;background:#332820;color:#f7e2cd;">
+  <summary style="cursor:pointer;font-weight:bold;">01. First Section</summary>
+  <p style="margin:.7em 0 .2em;line-height:1.5;">Content for the first accordion section.</p>
+</details>
+<details name="sample-accordion" style="margin:0 0 .4em;padding:.7em 1em;border:1px solid #8e7661;background:#332820;color:#f7e2cd;">
+  <summary style="cursor:pointer;font-weight:bold;">02. Second Section</summary>
+  <p style="margin:.7em 0 .2em;line-height:1.5;">Content for the second accordion section.</p>
+</details>
+<details name="sample-accordion" style="margin:0 0 .4em;padding:.7em 1em;border:1px solid #8e7661;background:#332820;color:#f7e2cd;">
+  <summary style="cursor:pointer;font-weight:bold;">03. Third Section</summary>
+  <p style="margin:.7em 0 .2em;line-height:1.5;">Content for the third accordion section.</p>
+</details>
+`
+  },
+  {
+    name: 'Accent Header Dropdown',
+    category: 'Dropdowns',
+    description: 'A colored summary header with a contrasting content area.',
+    code: `
+<details style="margin:0 0 .8em;border:1px solid #aa7031;border-radius:.5em;overflow:hidden;background:#171717;color:#eee;">
+  <summary style="cursor:pointer;padding:.8em 1em;background:#aa7031;color:#fff;font-weight:bold;letter-spacing:.08em;">✦ IMPORTANT INFORMATION</summary>
+  <p style="margin:0;padding:1em;line-height:1.6;">Your dropdown content goes here. The contrasting header helps distinguish the section from the rest of the page.</p>
+</details>
+`
   }
-  
 ])('https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp');
