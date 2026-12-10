@@ -1175,7 +1175,7 @@ some text goes here if you want
     category: 'Dropdowns',
     description: 'A clean dropdown with a simple bottom border.',
     code: `
-<details style="margin:0 0 .7em;border-bottom:1px solid #aaa;padding:.5em .3em;color:#333;">
+<details style="margin:0 0 .7em;border-bottom:1px solid #aaa;padding:.5em .3em;color:#ffffff;">
   <summary style="cursor:pointer;font-weight:bold;letter-spacing:.05em;padding:.3em;">Dropdown Title</summary>
   <p style="padding:.5rem 0 .5rem;line-height:1.6;">Your dropdown content goes here.</p>
 </details>
