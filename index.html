@@ -7626,8 +7626,6 @@ function isSafeURL(value, imageContext) {
   } catch (e) { return false; }
 }
 
-// ViewCharacterWrapper provides this class on the character page, but it can be
-// absent from both CSS snapshots used by the builder.
 const BIO_OVERLAY_CSS = '.overlay{position:absolute;inset:0;border:3px solid var(--border-color);border-radius:10px;pointer-events:none}';
 
 let _docCSSSource = null, _docCSS = '';
@@ -7653,12 +7651,11 @@ function buildDoc(bodyHTML, bodyCSS, extraCSS = '') {
   const htmlBg = String(previewBg).replace(/"/g, '&quot;');
   return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">${fontStylesheetLinks}<style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}${extraCSS}</style></head><body>${bodyHTML}</body></html>`;
 }
-
+const BIO_FONT_STACK = `-apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol"`;
 function buildBioPreviewDoc(html) {
-  // Use the character page's description and Markdown styles in the preview.
   return buildDoc(
     `<div class="bio-preview-card _description_isbad_514"><div class="_flush_1el12_33">${html}</div></div>`,
-    'font-family:var(--font-family-primary),sans-serif;line-height:var(--chakra-lineHeights-base);color:#fff;',
+    `font-family:${BIO_FONT_STACK};line-height:var(--chakra-lineHeights-base);color:#fff;`,
     `.bio-preview-card{width:100%;background:${previewBg};text-align:left;}
      @media (width<768px){.bio-preview-card{padding-inline:var(--chakra-space-3);}}`
   );
@@ -7992,7 +7989,6 @@ function minifyChildren(parent, original, style, trimEdges) {
 
     const inlineStyle = node.getAttribute('style');
     if (inlineStyle && /[\r\n]/.test(inlineStyle)) {
-      // Remove declaration indentation without changing spaces inside CSS values.
       node.setAttribute('style', splitCSSList(inlineStyle, ';', false)
         .map(declaration => declaration.replace(/^[ \t\r\n\f]+/, '')).join(';'));
     }
@@ -8039,7 +8035,6 @@ function splitCSSList(text, separator, trimParts = true) {
 
 function isStaticBioSelector(selector) {
   const syntax = selector.replace(/\[(?:[^\]"']|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')*\]/g, '');
-  // Only selectors whose result won't depend on focus, interaction, URL, etc.
   const staticPseudos = /^(?:is|where|not|has|empty|first-child|last-child|only-child|first-of-type|last-of-type|only-of-type|nth-child|nth-last-child|nth-of-type|nth-last-of-type|lang|dir)$/i;
   return !syntax.includes('::') && [...syntax.matchAll(/:([\w-]+)/g)].every(match => staticPseudos.test(match[1]));
 }
@@ -8089,7 +8084,6 @@ function inlineBioStyles(clone, sheets, jaiClasses) {
     sheet.replaceSync(stripAtImports(style.textContent));
     collectUserClasses(sheet.cssRules);
     if (media && media !== 'all') continue;
-    // Grouping rules and nested rules do not have an inline equivalent.
     for (const rule of sheet.cssRules) {
       if (rule.type !== CSSRule.STYLE_RULE) continue;
       const selectors = splitCSSList(rule.selectorText, ',').filter(selector => {
@@ -8100,8 +8094,6 @@ function inlineBioStyles(clone, sheets, jaiClasses) {
 
       const markers = [];
       const declarations = new Set(rule.style);
-      // CSSOM exposes longhands. Include serialized shorthand names when their
-      // longhands have pending var() substitution and no usable value of their own.
       for (const declaration of splitCSSList(rule.style.cssText, ';')) {
         const property = declaration.slice(0, declaration.indexOf(':')).trim();
         if (property && !declarations.has(property) && /\bvar\(/i.test(rule.style.getPropertyValue(property))) {
