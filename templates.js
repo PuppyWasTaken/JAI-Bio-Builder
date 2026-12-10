@@ -1170,8 +1170,6 @@ some text goes here if you want
 </p>
 `
   },
-
-[
   {
     name: 'Basic Dropdown',
     category: 'Dropdowns',
