@@ -16,3 +16,4 @@ Thanks:
 - Jiggy, Nini - Suggestions (Favouriting classes)
 - Harper - Suggestions (Autosave draft)
 - Decou - Suggestions (preview background customizer)
+- Arrie - Suggestions (Live preview position restore)
