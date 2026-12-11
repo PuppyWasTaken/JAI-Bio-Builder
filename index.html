@@ -1836,7 +1836,8 @@ footer {
           <input type="color" id="preview-bg-custom" value="#1d0c31" title="Custom preview background">
         </div>
       </div>
-      <iframe id="preview-frame" title="Live preview" sandbox referrerpolicy="no-referrer"></iframe>
+      <!-- Let the builder read and restore scroll while keeping preview scripts disabled. -->
+      <iframe id="preview-frame" title="Live preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
     </div>
 
     <div id="row-resize" class="resize-handle" role="separator" tabindex="0" aria-label="Resize preview height" aria-orientation="horizontal" aria-valuemin="25" aria-valuemax="75" aria-valuenow="55"></div>
@@ -7666,17 +7667,52 @@ const LIVE_PREVIEW_KEY = 'jaiBioBuilder_livePreview';
 try { livePreviewToggle.checked = localStorage.getItem(LIVE_PREVIEW_KEY) !== '0'; } catch (e) {}
 
 let _previewTimer = null;
+let pendingPreviewScroll = null;
+
+function capturePreviewScroll() {
+  const doc = previewFrame.contentDocument;
+  if (doc?.URL !== 'about:srcdoc') return null;
+  const view = doc.defaultView;
+  const anchor = view.scrollY > 0
+    ? doc.elementFromPoint(view.innerWidth / 2, 16)?.closest(`[id^="${BIO_ID_PREFIX}"]`)
+    : null;
+  return {
+    left: view.scrollX,
+    top: view.scrollY,
+    anchorId: anchor?.id,
+    anchorTop: anchor?.getBoundingClientRect().top
+  };
+}
+
+previewFrame.addEventListener('load', () => {
+  const doc = previewFrame.contentDocument;
+  if (doc?.URL !== 'about:srcdoc' || !pendingPreviewScroll) return;
+  const { left, top, anchorId, anchorTop } = pendingPreviewScroll;
+  pendingPreviewScroll = null;
+  const anchor = anchorId && doc.getElementById(anchorId);
+  const view = doc.defaultView;
+  const nextTop = anchor?.getClientRects().length
+    ? view.scrollY + anchor.getBoundingClientRect().top - anchorTop
+    : top;
+  view.scrollTo({ left, top: nextTop, behavior: 'instant' });
+});
+
 function updatePreview() {
   clearTimeout(_previewTimer);
   if (!livePreviewToggle.checked) return;
   _previewTimer = setTimeout(() => {
+    // Keep the original position if another edit arrives before the preview finishes loading.
+    pendingPreviewScroll ??= capturePreviewScroll();
     previewFrame.srcdoc = buildBioPreviewDoc(richEditor.innerHTML);
   }, 300);
 }
 
 livePreviewToggle.addEventListener('change', () => {
   updatePreview();
-  if (!livePreviewToggle.checked) previewFrame.removeAttribute('srcdoc');
+  if (!livePreviewToggle.checked) {
+    pendingPreviewScroll = null;
+    previewFrame.removeAttribute('srcdoc');
+  }
   try { localStorage.setItem(LIVE_PREVIEW_KEY, livePreviewToggle.checked ? '1' : '0'); } catch (e) {}
 });
 
