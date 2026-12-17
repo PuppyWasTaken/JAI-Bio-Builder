@@ -8,11 +8,17 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html {
+      overflow: hidden;
+      overscroll-behavior-y: none;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #0e0c09;
       color: #d8d3b3;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -133,6 +139,7 @@ img {
     #rich-editor {
       flex: 1; padding: 20px 24px;
       overflow-y: auto; outline: none;
+      overscroll-behavior-y: contain;
       font-size: 15px; line-height: 1.75;
       color: #d8d3b3; background: #0e0c09;
       white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
@@ -573,8 +580,16 @@ footer {
     flex-shrink: 0;
 }
 @media screen and (max-width:700px){
+  html { overflow-y: auto; }
+  body {
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+  #main { flex: 1 0 auto; height: 36rem; }
   #editor-section{
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: repeat(3, minmax(0, 1fr));
   }
   #editor-pane{grid-column:1;grid-row:1;}
@@ -583,7 +598,14 @@ footer {
   #column-resize,#row-resize{display:none;}
   #preview-bg-controls{max-width:100%;}
   #preview-background{min-width:0;flex:1;max-width:none;}
-  footer{gap:2px;justify-content: center;}
+  footer {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.625rem;
+    line-height: 1.2;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 
@@ -1405,6 +1427,7 @@ footer {
     #source-editor {
       position: relative; display: block; height: 100%; margin: 0; min-height: 0;
       background: transparent; overflow: auto;
+      overscroll-behavior-y: contain;
     }
     #source-measure {
       position: absolute; top: 0; left: 0; visibility: hidden;
@@ -1415,6 +1438,10 @@ footer {
     .source-syntax:not(.source-composing) #source-editor { color: transparent; caret-color: var(--ui-text); }
     .source-syntax:not(.source-composing) #source-editor::selection {
       color: var(--ui-text); background: color-mix(in srgb, var(--ui-bg) 77%, var(--ui-accent));
+    }
+    @media screen and (max-width: 700px) {
+      #rich-editor, #source-editor, #source-measure { font-size: 16px; }
+      #rich-editor, #source-editor { overscroll-behavior-y: auto; }
     }
     #source-measure::highlight(jai-source-tag) { color: var(--source-tag); }
     #source-measure::highlight(jai-source-attribute) { color: var(--source-attribute); }
@@ -6915,23 +6942,39 @@ function getDocCSS() {
   return _docCSS;
 }
 
-function buildDoc(bodyHTML, bodyCSS) {
+function buildDoc(bodyHTML, bodyCSS, extraCSS = '') {
   const fullCSS = getDocCSS();
   const canvasCSS = `html,body{margin:0;width:100%;min-height:100%;}html{background:${previewBg};background-repeat:no-repeat;background-size:100% 100%;}body{width:auto;max-width:100%;min-width:0;min-height:100vh;background:${previewBg};background-repeat:no-repeat;background-size:100% 100%;}`;
 
   const htmlBg = String(previewBg).replace(/"/g, '&quot;');
-  return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8"><style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}</style></head><body>${bodyHTML}</body></html>`;
+  return `<!DOCTYPE html><html style="background:${htmlBg}"><head><meta charset="UTF-8"><style>${fullCSS}</style><style>${canvasCSS}body{${bodyCSS || ''}}img{max-width:100%;}${extraCSS}</style></head><body>${bodyHTML}</body></html>`;
 }
 
 
 
 let _previewTimer = null;
+let pendingPreviewScroll = null;
+
+previewFrame.addEventListener('load', () => {
+  const doc = previewFrame.contentDocument;
+  if (doc?.URL !== 'about:srcdoc' || !pendingPreviewScroll) return;
+  const { left, top } = pendingPreviewScroll;
+  pendingPreviewScroll = null;
+  doc.defaultView.scrollTo({ left, top, behavior: 'instant' });
+});
+
 function updatePreview() {
   clearTimeout(_previewTimer);
   _previewTimer = setTimeout(() => {
+    const doc = previewFrame.contentDocument;
+    if (!pendingPreviewScroll && doc?.URL === 'about:srcdoc') {
+      const view = doc.defaultView;
+      pendingPreviewScroll = { left: view.scrollX, top: view.scrollY };
+    }
     previewFrame.srcdoc = buildDoc(
       richEditor.innerHTML,
-      `font-family:system-ui,sans-serif;padding:20px;line-height:1.75;font-size:15px;background:${previewBg};color:#ffffff;`
+      `font-family:system-ui,sans-serif;padding:20px;line-height:1.75;font-size:15px;background:${previewBg};color:#ffffff;`,
+      'html{overscroll-behavior-y:contain;}'
     );
   }, 300);
 }
