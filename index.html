@@ -8,11 +8,17 @@
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html {
+      overflow: hidden;
+      overscroll-behavior-y: none;
+    }
+
     body {
       font-family: system-ui, -apple-system, sans-serif;
       background: #0e0c09;
       color: #d8d3b3;
       height: 100vh;
+      height: 100dvh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -594,7 +600,14 @@ footer {
   #column-resize,#row-resize{display:none;}
   #preview-bg-controls{max-width:100%;}
   #preview-background{min-width:0;flex:1;max-width:none;}
-  footer{gap:2px;justify-content: center;}
+  footer {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.625rem;
+    line-height: 1.2;
+    gap: 2px;
+    align-items: center;
+    justify-content: center;
+  }
 }
 
 
@@ -1464,6 +1477,7 @@ footer {
     #source-editor {
       position: relative; display: block; height: 100%; margin: 0; min-height: 0;
       background: transparent; overflow: auto;
+      overscroll-behavior-y: contain;
     }
     #source-measure {
       position: absolute; top: 0; left: 0; visibility: hidden;
@@ -1777,6 +1791,7 @@ footer {
     <iframe id="rich-editor-frame" title="Rich text editor" sandbox="allow-same-origin" referrerpolicy="no-referrer" srcdoc="<!doctype html><html lang='en'><head><meta charset='utf-8'><style>
         *,*::before,*::after{box-sizing:border-box}
         html,body{height:100%;margin:0}
+        html{overscroll-behavior-y:contain}
         #rich-editor{min-height:100%;padding:20px 24px;outline:none;font:15px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
         #rich-editor p{margin:0 0 8px}
         img{max-width:100%}
@@ -7657,7 +7672,8 @@ function buildBioPreviewDoc(html) {
   return buildDoc(
     `<div class="bio-preview-card _description_isbad_514"><div class="_flush_1el12_33">${html}</div></div>`,
     `font-family:${BIO_FONT_STACK};line-height:var(--chakra-lineHeights-base);color:#fff;`,
-    `.bio-preview-card{width:100%;background:${previewBg};text-align:left;}
+    `html{overscroll-behavior-y:contain;}
+     .bio-preview-card{width:100%;background:${previewBg};text-align:left;}
      @media (width<768px){.bio-preview-card{padding-inline:var(--chakra-space-3);}}`
   );
 }
