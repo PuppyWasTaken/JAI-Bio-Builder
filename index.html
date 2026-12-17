@@ -6892,9 +6892,8 @@ function isSafeURL(value, imageContext) {
 function sanitizeHTML(html) {
   const template = document.createElement('template');
   template.innerHTML = html;
-  const allowedTags = new Set(['a','b','strong','i','em','u','s','strike','span','p','div','br','img','mark','sub','sup','small','blockquote','ul','ol','li','h1','h2','h3','h4','h5','h6','code','pre','hr']);
+  const allowedTags = new Set(['a','b','strong','i','em','u','s','strike','span','p','div','br','img','mark','sub','sup','small','blockquote','ul','ol','li','h1','h2','h3','h4','h5','h6','code','pre','hr','details','summary']);
   const allowedAttrs = new Set(['class','id','style','title','href','target','rel','src','alt','width','height']);
-  const blockSel = 'p,div,ul,ol,li,blockquote,h1,h2,h3,h4,h5,h6,hr,pre';
   function visit(parent) {
     for (let el of [...parent.children]) {
       let tag = el.tagName.toLowerCase();
@@ -6904,7 +6903,7 @@ function sanitizeHTML(html) {
         continue;
       }
       visit(el);
-      if (tag === 'div' && !el.querySelector(blockSel)) {
+      if (tag === 'div' && !el.querySelector(BLOCK_SELECTOR)) {
         const p = document.createElement('p');
         for (const attr of [...el.attributes]) p.setAttribute(attr.name, attr.value);
         p.append(...el.childNodes);
@@ -6913,7 +6912,8 @@ function sanitizeHTML(html) {
         tag = 'p';
       }
       for (const attr of [...el.attributes]) {
-        let keep = allowedAttrs.has(attr.name);
+        let keep = allowedAttrs.has(attr.name) ||
+          (tag === 'details' && (attr.name === 'open' || attr.name === 'name'));
         if (keep && attr.name === 'href') keep = isSafeURL(attr.value, false);
         if (keep && attr.name === 'src')  keep = isSafeURL(attr.value, true);
         if (attr.name.toLowerCase().startsWith('on')) keep = false;
@@ -7124,7 +7124,7 @@ try { if (localStorage.getItem(BEAUTIFY_KEY) === '0') beautifyOutput = false; } 
 
 const BEAUTIFY_WIDTH = 100;
 const BEAUTIFY_INDENT = '  ';
-const BLOCK_TAGS = new Set(['p','div','ul','ol','li','blockquote','h1','h2','h3','h4','h5','h6','hr','pre']);
+const BLOCK_TAGS = new Set(['p','div','ul','ol','li','blockquote','h1','h2','h3','h4','h5','h6','hr','pre','details']);
 const BLOCK_SELECTOR = [...BLOCK_TAGS].join(',');
 const RAW_TAGS = new Set(['pre','style','script','textarea']);
 
@@ -7346,7 +7346,7 @@ function normalizeEditorContent() {
   const texts = [];
   while (walker.nextNode()) texts.push(walker.currentNode);
   for (const n of texts) {
-    if (!n.data.includes('\n') || (n.parentElement && n.parentElement.closest('pre'))) continue;
+    if (!n.data.includes('\n') || n.parentElement?.closest('pre,details')) continue;
     if (!n.data.trim() && (n.parentNode === richEditor || /^(UL|OL)$/.test(n.parentNode.nodeName))) continue;
     const frag = document.createDocumentFragment();
     const parts = n.data.split('\n');
@@ -7356,7 +7356,6 @@ function normalizeEditorContent() {
     });
     n.replaceWith(frag);
   }
-  const blockRe = /^(P|DIV|UL|OL|LI|BLOCKQUOTE|H[1-6]|HR|PRE)$/;
   let run = [];
   const flush = () => {
     const meaningful = run.some(n => (n.nodeType === 3 && n.data.trim()) ||
@@ -7369,7 +7368,7 @@ function normalizeEditorContent() {
     run = [];
   };
   for (const n of [...richEditor.childNodes]) {
-    if (n.nodeType === 1 && blockRe.test(n.nodeName)) flush();
+    if (n.nodeType === 1 && BLOCK_TAGS.has(n.localName)) flush();
     else run.push(n);
   }
   flush();
