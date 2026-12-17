@@ -8258,11 +8258,10 @@ richEditor.addEventListener('keydown', e => {
 richEditor.addEventListener('input', () => syncOutput());
 
 const BIO_DROP_TAGS = new Set([
-  'title', 'iframe', 'svg', 'meta', 'base', 'basefont', 'link', 'col',
+  'title', 'iframe', 'svg', 'meta', 'base', 'basefont', 'link',
   'script', 'noscript', 'embed', 'param'
 ]);
 const BIO_UNWRAP_TAGS = new Set(['html', 'head', 'body', 'frameset', 'applet', 'object']);
-const BIO_TABLE_PARTS = new Set(['caption', 'th', 'tr', 'td', 'thead', 'tbody', 'tfoot', 'colgroup']);
 const BIO_ID_PREFIX = 'user-content-';
 
 function sanitizeBioNodes(parent) {
@@ -8284,15 +8283,6 @@ function sanitizeBioNodes(parent) {
     if (BIO_UNWRAP_TAGS.has(tag)) {
       node.replaceWith(...node.childNodes);
       continue;
-    }
-    if (BIO_TABLE_PARTS.has(tag)) {
-      node.replaceWith(node.textContent);
-      continue;
-    }
-    if (tag === 'table' && node.hasChildNodes()) {
-      const text = node.textContent;
-      if (text.trim()) node.before(text);
-      node.replaceChildren();
     }
 
     if (tag === 'a') {
@@ -8483,7 +8473,6 @@ function findSourceWarnings(html, rows) {
   const tokens = /<!--[\s\S]*?(?:--!?>|$)|<!doctype\b[^>]*>|<(\/?)([a-z][\w:.-]*)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi;
   const rawText = /^(iframe|noembed|noframes|noscript|script|style|textarea|title|xmp)$/;
   const decoder = document.createElement('textarea');
-  const tables = [];
   let removed = null;
   let match;
   while ((match = tokens.exec(html))) {
@@ -8531,18 +8520,6 @@ function findSourceWarnings(html, rows) {
     }
     if (BIO_UNWRAP_TAGS.has(tag)) {
       warn(start, end, `<${tag}> tags are stripped in the final bio; their contents are kept.`);
-    }
-    if (BIO_TABLE_PARTS.has(tag)) {
-      warn(start, end, `<${tag}> tags are stripped in the final bio; table text moves before the empty <table>.`);
-    }
-    if (tag === 'table') {
-      if (!closing) tables.push({ start, end });
-      else if (tables.length) {
-        const table = tables.pop();
-        if (html.slice(table.end, start).trim()) {
-          warn(table.start, table.end, 'The <table> stays empty in the final bio; any remaining table text moves before it.');
-        }
-      }
     }
     if (closing) continue;
 
