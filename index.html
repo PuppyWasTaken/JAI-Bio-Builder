@@ -351,6 +351,8 @@ img {
     #custom-class-preview { display: block; width: 100%; height: 128px; border: 1px solid var(--ui-border); border-radius: 5px; }
     #custom-class-message, #custom-class-list-message { color: var(--ui-text); font-size: 12px; }
     #custom-class-list-message:not(:empty) { padding: 0 10px 8px; }
+    #class-apply-message { padding: 6px 10px; color: var(--ui-text); font-size: 12px; }
+    #class-apply-message:empty { padding: 0; }
     .custom-class-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 6px; }
 
     .fav-btn {
@@ -1868,6 +1870,7 @@ footer {
       <button class="panel-tab" data-tab="favorites" aria-pressed="false">★ Favorites <span id="fav-count">(0)</span></button>
       <button class="panel-tab" data-tab="custom" aria-pressed="false" aria-controls="custom-classes">Custom Classes</button>
     </div>
+    <p id="class-apply-message" role="status"></p>
     <div id="panel-status">
       <span id="panel-status-text" style="display:flex;align-items:center;gap:6px">
         <span class="spinner"></span> Loading from GitHub...
@@ -8342,6 +8345,10 @@ richEditor.addEventListener('paste', e => {
 
 
 let _htmlEditTimer = null;
+let lastEditorPane = '';
+sourceEditor.addEventListener('focus', () => { lastEditorPane = 'source'; });
+richEditor.addEventListener('focus', () => { lastEditorPane = 'visual'; });
+
 function applySourceEdit() {
   if (sourceEditor.dataset.userEdited !== '1') return;
   sourceEditor.dataset.userEdited = '';
@@ -8350,6 +8357,18 @@ function applySourceEdit() {
   syncOutput(true);
   statusEl.textContent = 'Sanitized HTML applied to editor';
 }
+
+function replaceSourceRange(start, end, html) {
+  sourceEditor.focus({ preventScroll: true });
+  sourceEditor.setSelectionRange(start, end);
+  if (!document.execCommand('insertText', false, html)) {
+    sourceEditor.setRangeText(html, start, end, 'end');
+    sourceEditor.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  clearTimeout(_htmlEditTimer);
+  applySourceEdit();
+}
+
 sourceEditor.addEventListener('input', () => {
   sourceEditor.dataset.userEdited = '1';
   linkedEditorRange = null;
@@ -8424,6 +8443,16 @@ const inlineStylingBtn = document.getElementById('inline-styling-btn');
 const AUTO_CLOSE_KEY = 'jaiBioBuilder_autoCloseTags';
 const INLINE_STYLING_KEY = 'jaiBioBuilder_inlineStyling';
 const SOURCE_VOID_TAGS = new Set(['area','base','br','col','embed','hr','img','input','link','meta','param','source','track','wbr']);
+const SOURCE_RAW_TAG = /^(iframe|noembed|noframes|noscript|script|style|textarea|title|xmp|plaintext)$/;
+const SOURCE_ATTRIBUTES = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const SOURCE_SYNTAX_TOKENS = /<!--[\s\S]*?(?:--!?>|$)|<![a-z][^>]*>?|(<\/?)([a-z][\w:.-]*)(?=[\s/>]|$)((?:[^<>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*)(>)?|&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi;
+
+function findRawSourceClosingTag(html, tag, start) {
+  if (tag === 'plaintext') return null;
+  const close = new RegExp('</' + tag + '[\\t\\n\\f\\r ]*>', 'ig');
+  close.lastIndex = start;
+  return close.exec(html);
+}
 const sourceViewport = sourceEditor.parentElement;
 const sourceSyntax = typeof Highlight === 'function' && CSS.highlights
   ? Object.fromEntries(['tag', 'attribute', 'value', 'comment', 'entity'].map(kind => {
@@ -8473,7 +8502,6 @@ function findSourceWarnings(html, rows) {
   }
 
   const tokens = /<!--[\s\S]*?(?:--!?>|$)|<!doctype\b[^>]*>|<(\/?)([a-z][\w:.-]*)(?=[\s/>])((?:[^<>"']|"[^"]*"|'[^']*')*)>/gi;
-  const rawText = /^(iframe|noembed|noframes|noscript|script|style|textarea|title|xmp)$/;
   const decoder = document.createElement('textarea');
   let removed = null;
   let match;
@@ -8491,11 +8519,9 @@ function findSourceWarnings(html, rows) {
     const closing = slash === '/';
     const isVoid = SOURCE_VOID_TAGS.has(tag) || tag === 'basefont';
     const selfClosedSVG = tag === 'svg' && /\/\s*>$/.test(text);
-    if (!closing && (rawText.test(tag) || tag === 'plaintext')) {
-      const close = new RegExp('</' + tag + '[\\t\\n\\f\\r ]*>', 'ig');
-      close.lastIndex = end;
-      const ending = tag === 'plaintext' ? null : close.exec(html);
-      tokens.lastIndex = ending ? close.lastIndex : html.length;
+    if (!closing && SOURCE_RAW_TAG.test(tag)) {
+      const ending = findRawSourceClosingTag(html, tag, end);
+      tokens.lastIndex = ending ? ending.index + ending[0].length : html.length;
       if (!removed && (BIO_DROP_TAGS.has(tag) || (tag === 'style' && inlineStyling))) {
         warn(start, tokens.lastIndex, tag === 'style'
           ? '<style> stays in the editor. Copy and Download move supported rules inline and remove the stylesheet; hover, pseudo-elements, and conditional rules are not exported.'
@@ -8526,8 +8552,7 @@ function findSourceWarnings(html, rows) {
     if (closing) continue;
 
     const attrs = new Map();
-    const attrTokens = /([^\s"'<>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
-    for (const attr of attributes.matchAll(attrTokens)) {
+    for (const attr of attributes.matchAll(SOURCE_ATTRIBUTES)) {
       const key = attr[1].toLowerCase();
       if (!attrs.has(key)) attrs.set(key, attr[2] ?? attr[3] ?? attr[4] ?? '');
     }
@@ -8616,7 +8641,7 @@ function refreshSourceSyntax(html, rows) {
   }
 
   // Match source text rather than parsing it as markup; incomplete tags are normal while typing.
-  const tokens = /<!--[\s\S]*?(?:-->|$)|<![a-z][^>]*>?|(<\/?)([a-z][\w:.-]*)(?=[\s/>]|$)((?:[^<>"']|"[^"]*(?:"|$)|'[^']*(?:'|$))*)(>)?|&(?:#\d+|#x[\da-f]+|[a-z][\da-z]*);/gi;
+  const tokens = new RegExp(SOURCE_SYNTAX_TOKENS);
   let token;
   while ((token = tokens.exec(html))) {
     const [text, opener, name, attributes, closer] = token;
@@ -9797,7 +9822,119 @@ function findAppliedCustomClassStyle(className) {
     .find(node => node.dataset.customClass === className);
 }
 
+function* sourceTags(html) {
+  const tokens = new RegExp(SOURCE_SYNTAX_TOKENS);
+  let match;
+  while ((match = tokens.exec(html))) {
+    const [text, opener, name, attributes, closer] = match;
+    if (!name || !closer) continue;
+
+    const tag = name.toLowerCase();
+    const closing = opener === '</';
+    const start = match.index;
+    const end = tokens.lastIndex;
+    let rawClose = null;
+    if (!closing && SOURCE_RAW_TAG.test(tag)) {
+      rawClose = findRawSourceClosingTag(html, tag, end);
+      tokens.lastIndex = rawClose ? rawClose.index + rawClose[0].length : html.length;
+    }
+    yield { text, tag, closing, start, end, attributes, attributeStart: opener.length + name.length, rawClose };
+  }
+}
+
+function selectedSourceOpeningTag(html, start, end) {
+  const selected = html.slice(start, end);
+  const trimmed = selected.trim();
+  start += selected.length - selected.trimStart().length;
+  end = start + trimmed.length;
+  if (!trimmed.startsWith('<')) return null;
+
+  let opening;
+  let depth = 0;
+  for (const token of sourceTags(html)) {
+    if (token.start < start) continue;
+    if (token.start >= end) break;
+    if (!opening) {
+      const { tag } = token;
+      if (token.start !== start || token.closing || BIO_DROP_TAGS.has(tag) || BIO_UNWRAP_TAGS.has(tag)) return null;
+      if (token.end === end) return token;
+      if (token.end > end || SOURCE_VOID_TAGS.has(tag)) return null;
+      if (SOURCE_RAW_TAG.test(tag)) {
+        const close = token.rawClose;
+        return close && close.index + close[0].length === end ? token : null;
+      }
+      opening = token;
+      depth = 1;
+    } else if (token.tag === opening.tag) {
+      depth += token.closing ? -1 : 1;
+      if (!depth) return token.end === end ? opening : null;
+    }
+  }
+  return null;
+}
+
+function openingTagWithClass(token, className) {
+  const { text, attributes, attributeStart } = token;
+  const attr = [...attributes.matchAll(SOURCE_ATTRIBUTES)].find(match => match[1].toLowerCase() === 'class');
+  if (!attr) return text.slice(0, attributeStart) + ` class="${className}"` + text.slice(attributeStart);
+
+  const holder = editorDoc.createElement('template');
+  holder.innerHTML = `<div ${attr[0]}></div>`;
+  if (holder.content.firstElementChild.classList.contains(className)) return text;
+
+  const oldValue = attr[2] ?? attr[3] ?? attr[4] ?? '';
+  const quote = attr[3] === undefined ? '"' : "'";
+  const separator = oldValue && !/[\t\n\f\r ]$/.test(oldValue) ? ' ' : '';
+  const value = oldValue + separator + className;
+  const start = attributeStart + attr.index;
+  return text.slice(0, start) + `${attr[1]}=${quote}${value}${quote}` + text.slice(start + attr[0].length);
+}
+
+const classApplyMessage = document.getElementById('class-apply-message');
+function applyClassToSource(className, css) {
+  const { value: html, selectionStart, selectionEnd, scrollTop, scrollLeft } = sourceEditor;
+  const opening = selectedSourceOpeningTag(html, selectionStart, selectionEnd);
+  if (!opening) {
+    classApplyMessage.textContent = 'In HTML Output, select a complete opening tag or one whole element before applying a class.';
+    return;
+  }
+
+  const tag = openingTagWithClass(opening, className);
+  const edits = [{ start: opening.start, end: opening.end, text: tag }];
+  if (css) {
+    const style = [...sourceTags(html)].find(token => token.tag === 'style' && token.rawClose &&
+      [...token.attributes.matchAll(SOURCE_ATTRIBUTES)].some(attr =>
+        attr[1].toLowerCase() === 'data-custom-class' && (attr[2] ?? attr[3] ?? attr[4]) === className));
+    if (!style) {
+      edits.push({ start: html.length, end: html.length, text: `\n<style data-custom-class="${className}">${css}</style>` });
+    } else if (html.slice(style.end, style.rawClose.index) !== css) {
+      edits.push({ start: style.end, end: style.rawClose.index, text: css });
+    }
+  }
+
+  edits.sort((a, b) => a.start - b.start);
+  const start = edits[0].start;
+  const end = edits.at(-1).end;
+  let replacement = '';
+  let cursor = start;
+  for (const edit of edits) {
+    replacement += html.slice(cursor, edit.start) + edit.text;
+    cursor = edit.end;
+  }
+  if (replacement !== html.slice(start, end)) replaceSourceRange(start, end, replacement);
+  const shift = edits[0].start < opening.start ? edits[0].text.length - (edits[0].end - edits[0].start) : 0;
+  const tagStart = opening.start + shift;
+  sourceEditor.setSelectionRange(tagStart, tagStart + tag.length);
+  sourceEditor.scrollTo(scrollLeft, scrollTop);
+  classApplyMessage.textContent = `Applied .${className} to <${opening.tag}>.`;
+}
+
 function applyClass(className, css = '') {
+  classApplyMessage.textContent = '';
+  if (lastEditorPane === 'source') {
+    applyClassToSource(className, css);
+    return;
+  }
   if (!savedRange || savedRange.collapsed || !richEditor.contains(savedRange.commonAncestorContainer)) {
     statusEl.textContent = 'Select text in Edit first';
     return;
@@ -9877,6 +10014,7 @@ function applyClass(className, css = '') {
 const panelToggleBtn = document.getElementById('panel-toggle');
 function setClassPanelOpen(open) {
   if (open && typeof setTemplatesPanelOpen === 'function') setTemplatesPanelOpen(false);
+  if (!open) classApplyMessage.textContent = '';
   classPanel.classList.toggle('open', open);
   panelToggleBtn.classList.toggle('active', open);
   panelToggleBtn.setAttribute('aria-expanded', String(open));
@@ -10435,7 +10573,7 @@ function updateCustomClassFields() {
   document.getElementById('custom-class-name-label').textContent = isCSS ? 'Class name' : 'Snippet name';
   document.getElementById('custom-class-code-label').textContent = isCSS ? 'CSS code' : 'HTML code';
   document.getElementById('custom-class-hint').textContent = isCSS
-    ? 'Enter declarations like color: gold; or a rule like .my-class { color: gold; }. Use Apply on selected text.'
+    ? 'Enter declarations like color: gold; or a rule like .my-class { color: gold; }. Use Apply on selected text in Edit or a complete tag in HTML Output.'
     : 'Paste an HTML fragment. Use Insert to add it to your bio.';
   customClassName.placeholder = isCSS ? 'my-class' : 'My bio card';
   customClassCode.placeholder = isCSS ? 'color: gold;\nfont-weight: bold;' : '<div>My bio card</div>';
@@ -10638,14 +10776,11 @@ const linkModal  = document.getElementById('link-modal');
 const linkTextIn = document.getElementById('link-text-input');
 const linkUrlIn  = document.getElementById('link-url-input');
 const linkTextField = document.getElementById('link-text-field');
-let linkFromSource = false;
 let linkSourceSelection = null;
-sourceEditor.addEventListener('focus', () => { linkFromSource = true; });
-richEditor.addEventListener('focus', () => { linkFromSource = false; });
 
 function openLinkModal() {
   const { value, selectionStart: start, selectionEnd: end } = sourceEditor;
-  linkSourceSelection = linkFromSource && start !== end ? { value, start, end } : null;
+  linkSourceSelection = lastEditorPane === 'source' && start !== end ? { value, start, end } : null;
   linkTextField.hidden = !!linkSourceSelection;
 
   const sel = linkSourceSelection ? null : editorDoc.getSelection();
@@ -10685,13 +10820,7 @@ function insertLink() {
     }
     const href = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const html = `<a href="${href}">${value.slice(start, end)}</a>`;
-    sourceEditor.setSelectionRange(start, end);
-    if (!document.execCommand('insertText', false, html)) {
-      sourceEditor.setRangeText(html, start, end, 'end');
-      sourceEditor.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    clearTimeout(_htmlEditTimer);
-    applySourceEdit();
+    replaceSourceRange(start, end, html);
     statusEl.textContent = 'Linked the selected HTML';
     return;
   }
