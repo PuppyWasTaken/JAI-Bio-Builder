@@ -1792,7 +1792,7 @@ footer {
         *,*::before,*::after{box-sizing:border-box}
         html,body{height:100%;margin:0}
         #rich-editor{min-height:100%;padding:20px 24px;outline:none;font:15px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
-        #rich-editor p{margin:0 0 8px}
+        :where(#rich-editor p){margin:0 0 8px}
         img{max-width:100%}
         ::-webkit-scrollbar{width:4px}
         ::-webkit-scrollbar-thumb{background:#3a3420;border-radius:4px}
@@ -1989,10 +1989,12 @@ footer {
       <span style="font-size:13px;font-weight:600;color:#75845c;">Insert Hyperlink</span>
       <button id="link-modal-close" style="background:none;border:none;color:#b0b7bf;font-size:20px;cursor:pointer;line-height:1;">×</button>
     </div>
-    <label style="font-size:11px;color:#b0b7bf;display:block;margin-bottom:4px;">Display text</label>
-    <input id="link-text-input" type="text" placeholder="Link text"
-      style="width:100%;padding:8px 10px;font-size:12px;background:#0e0b07;border:1px solid #3a3420;border-radius:6px;color:#d8d3b3;outline:none;margin-bottom:10px;">
-    <label style="font-size:11px;color:#b0b7bf;display:block;margin-bottom:4px;">URL</label>
+    <div id="link-text-field">
+      <label for="link-text-input" style="font-size:11px;color:#b0b7bf;display:block;margin-bottom:4px;">Display text</label>
+      <input id="link-text-input" type="text" placeholder="Link text"
+        style="width:100%;padding:8px 10px;font-size:12px;background:#0e0b07;border:1px solid #3a3420;border-radius:6px;color:#d8d3b3;outline:none;margin-bottom:10px;">
+    </div>
+    <label for="link-url-input" style="font-size:11px;color:#b0b7bf;display:block;margin-bottom:4px;">URL</label>
     <input id="link-url-input" type="url" placeholder="https://example.com"
       style="width:100%;padding:8px 10px;font-size:12px;background:#0e0b07;border:1px solid #3a3420;border-radius:6px;color:#d8d3b3;outline:none;margin-bottom:14px;">
     <div style="display:flex;gap:8px;justify-content:flex-end;">
@@ -7793,8 +7795,8 @@ function escapeHTML(value) {
   return el.innerHTML;
 }
 
-function getClassSampleHTML(clsName, resetMargin = true) {
-  const tag = ['p', 'span', 'a', 'div'].includes(sampleTagEl.value) ? sampleTagEl.value : 'p';
+function getClassSampleHTML(clsName, resetMargin = true, sampleTag = sampleTagEl.value) {
+  const tag = ['p', 'span', 'a', 'div'].includes(sampleTag) ? sampleTag : 'p';
   const rawText = sampleTextEl.value;
   const text = rawText.trim() ? escapeHTML(rawText) : escapeHTML('.' + clsName);
   return `<${tag} class="${clsName}"${tag === 'a' ? ' href="#"' : ''}${resetMargin ? ' style="margin:0"' : ''}>${text}</${tag}>`;
@@ -8361,8 +8363,8 @@ sourceEditor.addEventListener('input', () => {
 sourceEditor.addEventListener('blur', () => {
   clearTimeout(_htmlEditTimer);
   applySourceEdit();
-  // Leave the original lines available for inspection when they have warnings.
-  if (sourceWarnings.size) return;
+  // Keep selected source unchanged when focus moves to a toolbar control.
+  if (sourceWarnings.size || sourceEditor.selectionStart !== sourceEditor.selectionEnd) return;
   const cleanedHTML = getOutputHTML();
   if (sourceEditor.value !== cleanedHTML) {
     sourceEditor.value = cleanedHTML;
@@ -9790,16 +9792,25 @@ richEditor.addEventListener('input', scheduleUndoPush);
 });
 
 
+function findAppliedCustomClassStyle(className) {
+  return [...richEditor.querySelectorAll('style[data-custom-class]')]
+    .find(node => node.dataset.customClass === className);
+}
+
 function applyClass(className, css = '') {
+  if (!savedRange || savedRange.collapsed || !richEditor.contains(savedRange.commonAncestorContainer)) {
+    statusEl.textContent = 'Select text in Edit first';
+    return;
+  }
   if (!restoreSelection()) return;
   const sel = editorDoc.getSelection();
   if (!sel || sel.isCollapsed) { statusEl.textContent = 'Select text first'; return; }
   const range = sel.getRangeAt(0);
+  const inlineTag = css ? customClassInlineTag(className, css) : '';
   pushUndo();
   if (css) {
     // Keep the rule in the bio itself so source, drafts, and export are self-contained.
-    let style = [...richEditor.querySelectorAll('style[data-custom-class]')]
-      .find(node => node.dataset.customClass === className);
+    let style = findAppliedCustomClassStyle(className);
     if (!style) {
       style = editorDoc.createElement('style');
       style.dataset.customClass = className;
@@ -9815,7 +9826,7 @@ function applyClass(className, css = '') {
 
   let anchor = container;
   while (anchor && anchor !== richEditor) {
-    if (anchor.tagName === 'A') {
+    if (anchor.tagName === 'A' && inlineTag !== 'span') {
       anchor.classList.add(className);
       syncOutput(); saveSelection();
       statusEl.textContent = `Applied class "${className}" to link`;
@@ -9832,7 +9843,7 @@ function applyClass(className, css = '') {
   const insideP = !!(block && block !== richEditor && block.tagName === 'P');
 
   const isWholeBlock =
-    insideP &&
+    (insideP || (css && block && block !== richEditor)) && !inlineTag &&
     range.toString().trim() === block.textContent.trim();
 
   if (isWholeBlock) {
@@ -9845,9 +9856,9 @@ function applyClass(className, css = '') {
 
 
   const extracted = range.extractContents();
-  const wrapper = document.createElement(insideP ? 'a' : 'p');
+  const wrapper = editorDoc.createElement(css ? inlineTag || 'span' : insideP ? 'a' : 'p');
   wrapper.className = className;
-  if (insideP) wrapper.href = '#';
+  if (wrapper.tagName === 'A') wrapper.href = '#';
   wrapper.appendChild(extracted);
   range.insertNode(wrapper);
 
@@ -10371,6 +10382,8 @@ function renderCustomClasses() {
 }
 
 function customClassCSS(name, code) {
+  const styleBlock = code.match(/^<style\s*>([\s\S]*)<\/style\s*>$/i);
+  if (styleBlock) code = styleBlock[1];
   // Use the browser's parser to distinguish complete rules from declarations.
   const sheet = new CSSStyleSheet();
   sheet.replaceSync(stripAtImports(code));
@@ -10379,6 +10392,24 @@ function customClassCSS(name, code) {
   style.cssText = code;
   if (!style.length) return '';
   return `.${name} {\n${style.cssText}\n}`.replace(/<(?=\/style[\s/>])/gi, '\\3c ');
+}
+
+function customClassInlineTag(name, css) {
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(stripAtImports(css));
+  const selectorPattern = new RegExp(`^([a-zA-Z]+)\\.${name}(?![\\w-])`);
+  function findTag(rules) {
+    for (const rule of rules) {
+      for (const selector of splitCSSList(rule.selectorText || '', ',')) {
+        const tag = selector.match(selectorPattern)?.[1].toLowerCase();
+        if (tag === 'span' || tag === 'a') return tag;
+      }
+      const nestedTag = rule.cssRules && findTag(rule.cssRules);
+      if (nestedTag) return nestedTag;
+    }
+    return '';
+  }
+  return findTag(sheet.cssRules);
 }
 
 function customClassHTML(code) {
@@ -10412,8 +10443,9 @@ function updateCustomClassFields() {
 
 function setCustomClassPreview(frame, { name, type, code }) {
   const sampleName = customClassNamePattern.test(name) ? name : 'custom-class';
+  const css = type === 'css' ? customClassCSS(sampleName, code) : '';
   const html = type === 'css'
-    ? `<style>:where(p) { margin: 0; }\n${customClassCSS(sampleName, code)}</style>${getClassSampleHTML(sampleName, false)}`
+    ? `<style>:where(p) { margin: 0; }\n${css}</style>${getClassSampleHTML(sampleName, false, customClassInlineTag(sampleName, css) || undefined)}`
     : customClassHTML(code) || '<p>Your HTML preview will appear here.</p>';
   frame.style.background = previewBg;
   frame.srcdoc = buildTemplatePreviewDoc(html);
@@ -10482,18 +10514,28 @@ customClassForm.addEventListener('submit', event => {
   if (customClasses.some((entry, index) => index !== editingCustomClass && entry.type === type && entry.name === name)) {
     return showError('That name is already saved for this code type.', customClassName);
   }
+  let css = '';
   if (type === 'css') {
-    const css = customClassCSS(name, code);
+    css = customClassCSS(name, code);
     if (!css || !parseCSSClasses(css).some(entry => entry.name === name)) {
       return showError(`Enter CSS declarations or a rule that targets .${name}.`, customClassCode);
     }
   } else if (!customClassHTML(code).trim()) {
     return showError('Enter an HTML snippet with content to insert.', customClassCode);
   }
+  const previousEntry = customClasses[editingCustomClass];
+  const appliedStyle = type === 'css' && previousEntry?.type === 'css' && previousEntry.name === name
+    ? findAppliedCustomClassStyle(name)
+    : null;
   const entries = [...customClasses];
   entries[editingCustomClass < 0 ? entries.length : editingCustomClass] = { name, type, code };
   if (!storeCustomClasses(entries)) {
     return showError('Could not save locally. Check that browser storage is available and try again.');
+  }
+  if (appliedStyle && appliedStyle.textContent !== css) {
+    pushUndo();
+    appliedStyle.textContent = css;
+    syncOutput();
   }
   customClassDialog.close();
   renderCustomClasses();
@@ -10595,9 +10637,18 @@ document.getElementById('image-modal-insert').addEventListener('click', () => {
 const linkModal  = document.getElementById('link-modal');
 const linkTextIn = document.getElementById('link-text-input');
 const linkUrlIn  = document.getElementById('link-url-input');
+const linkTextField = document.getElementById('link-text-field');
+let linkFromSource = false;
+let linkSourceSelection = null;
+sourceEditor.addEventListener('focus', () => { linkFromSource = true; });
+richEditor.addEventListener('focus', () => { linkFromSource = false; });
 
 function openLinkModal() {
-  const sel = editorDoc.getSelection();
+  const { value, selectionStart: start, selectionEnd: end } = sourceEditor;
+  linkSourceSelection = linkFromSource && start !== end ? { value, start, end } : null;
+  linkTextField.hidden = !!linkSourceSelection;
+
+  const sel = linkSourceSelection ? null : editorDoc.getSelection();
   if (sel && sel.rangeCount && !sel.isCollapsed) {
     linkTextIn.value = sel.toString();
     pushUndo();
@@ -10610,17 +10661,41 @@ function openLinkModal() {
   linkUrlIn.focus();
 }
 
-function closeLinkModal() { linkModal.style.display = 'none'; }
+function closeLinkModal() {
+  linkModal.style.display = 'none';
+  if (linkSourceSelection) sourceEditor.focus({ preventScroll: true });
+  linkSourceSelection = null;
+}
 
 document.getElementById('insert-link-btn').addEventListener('click', openLinkModal);
 document.getElementById('link-modal-close').addEventListener('click', closeLinkModal);
 document.getElementById('link-modal-cancel').addEventListener('click', closeLinkModal);
 linkModal.addEventListener('click', e => { if (e.target === linkModal) closeLinkModal(); });
 
-document.getElementById('link-modal-insert').addEventListener('click', () => {
+function insertLink() {
   const url = linkUrlIn.value.trim();
   if (!url) { linkUrlIn.focus(); return; }
   if (!isSafeURL(url, false)) { statusEl.textContent = 'Enter a valid HTTP(S) or mailto link'; linkUrlIn.focus(); return; }
+  if (linkSourceSelection) {
+    const { value, start, end } = linkSourceSelection;
+    closeLinkModal();
+    if (sourceEditor.value !== value) {
+      statusEl.textContent = 'HTML changed. Select the HTML again to add a link.';
+      return;
+    }
+    const href = url.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const html = `<a href="${href}">${value.slice(start, end)}</a>`;
+    sourceEditor.setSelectionRange(start, end);
+    if (!document.execCommand('insertText', false, html)) {
+      sourceEditor.setRangeText(html, start, end, 'end');
+      sourceEditor.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    clearTimeout(_htmlEditTimer);
+    applySourceEdit();
+    statusEl.textContent = 'Linked the selected HTML';
+    return;
+  }
+
   const text = linkTextIn.value.trim() || url;
   pushUndo();
   if (!restoreSelection()) { richEditor.focus(); }
@@ -10643,6 +10718,11 @@ document.getElementById('link-modal-insert').addEventListener('click', () => {
   }
   closeLinkModal();
   syncOutput();
+}
+document.getElementById('link-modal-insert').addEventListener('click', insertLink);
+linkModal.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeLinkModal();
+  if (event.key === 'Enter' && event.target.matches('input')) insertLink();
 });
 
 const disclaimerModal = document.getElementById('disclaimer-modal');
