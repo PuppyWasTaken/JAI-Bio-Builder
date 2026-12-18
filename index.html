@@ -1794,6 +1794,8 @@ footer {
         *,*::before,*::after{box-sizing:border-box}
         html,body{height:100%;margin:0}
         #rich-editor{min-height:100%;padding:20px 24px;outline:none;font:15px/1.75 system-ui,sans-serif;overflow-wrap:anywhere}
+        /* Let bio divs expand while editing; Preview uses the authored height limits. */
+        #rich-editor div{max-height:none!important}
         :where(#rich-editor p){margin:0 0 8px}
         img{max-width:100%}
         ::-webkit-scrollbar{width:4px}
@@ -10968,10 +10970,44 @@ async function copyTemplateCode(code, button) {
   }
 }
 
+const TEMPLATE_BLOCK_PARENT = 'address,article,aside,blockquote,body,dd,details,dialog,div,dt,fieldset,figcaption,figure,footer,form,header,li,main,nav,search,section,td,th';
+
+function insertBlockTemplate(range, fragment) {
+  const container = range.startContainer;
+  if (container.childNodes.length === 1 && container.firstChild.nodeName === 'BR') {
+    container.firstChild.remove();
+  }
+
+  // Lift the insertion point out of paragraphs and inline formatting. Split
+  // only the ancestors at the caret, keeping existing flow containers intact.
+  const marker = editorDoc.createComment('');
+  range.insertNode(marker);
+  while (marker.parentElement !== richEditor && !marker.parentElement.matches(TEMPLATE_BLOCK_PARENT)) {
+    const parent = marker.parentElement;
+    const before = marker.previousSibling;
+    const after = marker.nextSibling;
+    if (before?.nodeType === Node.TEXT_NODE && before.length === 0) before.remove();
+    if (after?.nodeType === Node.TEXT_NODE && after.length === 0) after.remove();
+
+    if (!marker.nextSibling) {
+      parent.after(marker);
+      if (!parent.hasChildNodes()) parent.remove();
+    } else if (!marker.previousSibling) {
+      parent.before(marker);
+    } else {
+      const trailing = parent.cloneNode(false);
+      trailing.removeAttribute('id');
+      while (marker.nextSibling) trailing.appendChild(marker.nextSibling);
+      parent.after(marker, trailing);
+    }
+  }
+  marker.replaceWith(fragment);
+}
+
 function insertTemplate(tpl, button, kind = 'template') {
   const frag = parseBioHTML(tpl.codeDisplay).content;
-  const nodes = [...frag.childNodes];
-  if (!nodes.length) {
+  const lastInserted = frag.lastChild;
+  if (!lastInserted) {
     statusEl.textContent = `No insertable HTML in ${kind} "${tpl.name}"`;
     return;
   }
@@ -10981,67 +11017,25 @@ function insertTemplate(tpl, button, kind = 'template') {
   clearTimeout(suppressSelectionTimer);
   suppressSelectionTimer = setTimeout(() => { suppressSelectionStatus = false; }, 150);
 
-  const hasBlock = nodes.some(isBlockish);
-  const lastInserted = nodes[nodes.length - 1];
-
-  const hasValidRange = !!(savedRange && richEditor.contains(savedRange.commonAncestorContainer));
-
-  if (!hasBlock && hasValidRange) {
-    richEditor.focus();
-    const sel = editorDoc.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(savedRange.cloneRange());
-    const range = sel.getRangeAt(0);
+  const sel = editorDoc.getSelection();
+  const liveRange = document.activeElement === richEditorFrame && sel?.rangeCount ? sel.getRangeAt(0) : null;
+  const target = liveRange && richEditor.contains(liveRange.commonAncestorContainer) ? liveRange : savedRange;
+  if (target && richEditor.contains(target.commonAncestorContainer)) {
+    const range = target.cloneRange();
     range.deleteContents();
-    range.insertNode(frag);
-    const caret = editorDoc.createRange();
-    caret.setStartAfter(lastInserted);
-    caret.collapse(true);
-    sel.removeAllRanges();
-    sel.addRange(caret);
-    savedRange = caret.cloneRange();
-  } else if (hasBlock && hasValidRange) {
-    let topBlock = savedRange.endContainer;
-    if (topBlock.nodeType === 3) topBlock = topBlock.parentElement;
-    while (topBlock && topBlock.parentElement !== richEditor && topBlock !== richEditor) {
-      topBlock = topBlock.parentElement;
-    }
-    if (topBlock && topBlock !== richEditor) {
-      const isEmptyBlock = topBlock.nodeType === 1 && !topBlock.textContent.trim() && !topBlock.querySelector('img,hr');
-      if (isEmptyBlock) topBlock.replaceWith(frag);
-      else topBlock.after(frag);
-    } else {
-      richEditor.appendChild(frag);
-    }
-    richEditor.focus();
-    const caret = editorDoc.createRange();
-    if (lastInserted.nodeType === 1 && lastInserted.tagName !== 'HR' && lastInserted.tagName !== 'IMG') {
-      caret.selectNodeContents(lastInserted);
-      caret.collapse(false);
-    } else {
-      caret.setStartAfter(lastInserted);
-      caret.collapse(true);
-    }
-    const sel = editorDoc.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(caret);
-    savedRange = caret.cloneRange();
+    range.collapse(true);
+    if ([...frag.childNodes].some(isBlockish)) insertBlockTemplate(range, frag);
+    else range.insertNode(frag);
   } else {
     richEditor.appendChild(frag);
-    richEditor.focus();
-    const caret = editorDoc.createRange();
-    if (lastInserted.nodeType === 1 && lastInserted.tagName !== 'HR' && lastInserted.tagName !== 'IMG') {
-      caret.selectNodeContents(lastInserted);
-      caret.collapse(false);
-    } else {
-      caret.setStartAfter(lastInserted);
-      caret.collapse(true);
-    }
-    const sel = editorDoc.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(caret);
-    savedRange = caret.cloneRange();
   }
+
+  richEditor.focus();
+  const caret = editorDoc.createRange();
+  caret.setStartAfter(lastInserted);
+  caret.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(caret);
 
   if (lastInserted.nodeType === 1 && typeof lastInserted.scrollIntoView === 'function') {
     lastInserted.scrollIntoView({ block: 'nearest' });
