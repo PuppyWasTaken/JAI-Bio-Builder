@@ -5,6 +5,7 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
   const dialog = document.getElementById('projects-dialog');
   const form = document.getElementById('projects-save-form');
   const nameInput = document.getElementById('projects-name');
+  const saveButton = form.querySelector('button[type="submit"]');
   const list = document.getElementById('projects-list');
   const recentSection = document.getElementById('recent-projects');
   const recentList = document.getElementById('recent-projects-list');
@@ -24,6 +25,7 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
   const importName = document.getElementById('projects-import-name');
   const importButton = importForm.querySelector('button[type="submit"]');
   const initialProject = readProject();
+  let savedNameKeys = new Set();
 
   const nameKey = name => name.normalize('NFC').toLowerCase();
   const sameBio = (a, b) => a.html === b.html && a.background === b.background;
@@ -93,7 +95,9 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
         const projects = readProjects();
         const existing = projects.find(saved => nameKey(saved.name) === nameKey(project.name));
         if (existing && !confirm(`Replace the saved project “${existing.name}”?`)) return;
-        return [{ ...project, savedAt: Date.now() }, ...projects.filter(saved => saved !== existing)];
+        const name = existing?.name ?? project.name;
+        if (existing) successMessage = `Updated “${name}” in Projects.`;
+        return [{ ...project, name, savedAt: Date.now() }, ...projects.filter(saved => saved !== existing)];
       });
       if (saved) status.textContent = successMessage;
       return saved;
@@ -173,6 +177,8 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
   }
 
   function renderProjects(projects) {
+    savedNameKeys = new Set(projects.map(project => nameKey(project.name)));
+    updateSaveButton();
     empty.hidden = projects.length > 0;
     list.replaceChildren();
     for (const project of projects) {
@@ -209,6 +215,11 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
       actions.append(deleteButton);
       list.append(row);
     }
+  }
+
+  function updateSaveButton() {
+    const nameIsSaved = savedNameKeys.has(nameKey(nameInput.value.trim()));
+    saveButton.textContent = nameIsSaved ? 'Update saved project' : 'Save new project';
   }
 
   function refreshProjects() {
@@ -272,6 +283,7 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
     }
   });
 
+  nameInput.addEventListener('input', updateSaveButton);
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const name = nameInput.value.trim();
@@ -280,7 +292,14 @@ function initProjects({ readProject, readStartupDraft, openProject, onRecentOpen
       nameInput.focus();
       return;
     }
-    await saveProject({ name, ...readProject(), workedOn: true }, `Saved “${name}” to Projects.`);
+    const project = { name, ...readProject(), workedOn: true };
+    message.textContent = '';
+    saveButton.disabled = true;
+    try {
+      await saveProject(project, `Saved “${name}” to Projects.`);
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 
   importForm.addEventListener('submit', async event => {

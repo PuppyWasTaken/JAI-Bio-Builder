@@ -47,7 +47,10 @@ const classPanel   = document.getElementById('class-panel');
 
 const THEME_KEY = 'jaiBioBuilder_theme';
 const themeSelect = document.getElementById('theme-select');
-const BUILDER_THEMES = new Set(['brown', 'midnight', 'cream', 'white', 'green-pink', 'retro', 'forest', 'charcoal', 'synthwave', 'pastel-cute']);
+const BUILDER_THEMES = new Set([
+  'brown', 'midnight', 'cream', 'white', 'green-pink', 'retro', 'forest', 'charcoal',
+  'synthwave', 'pastel-cute', 'holiday-light', 'holiday-dark'
+]);
 
 function applyTheme(theme, persist = true) {
   const nextTheme = BUILDER_THEMES.has(theme) ? theme : 'brown';

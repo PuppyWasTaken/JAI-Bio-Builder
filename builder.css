@@ -828,6 +828,56 @@ footer {
       --source-value: #2e6957;
     }
 
+    body[data-theme="holiday-light"] {
+      color-scheme: light;
+      --ui-bg: #eadcc9;
+      --ui-surface: #dfc8b1;
+      --ui-surface-2: #d5b69a;
+      --ui-surface-3: #efdfca;
+      --ui-surface-hover: #eddbd2;
+      --ui-panel: #e8d5bf;
+      --ui-input: #f8efe4;
+      --ui-border: #b28c72;
+      --ui-border-strong: #92725b;
+      --ui-text: #3b2c24;
+      --ui-muted: #514034;
+      --ui-dim: #685347;
+      --ui-accent: #354f46;
+      --ui-accent-strong: #ccd6c5;
+      --ui-shadow: rgba(53,79,70,.20);
+      --ui-modal: rgba(53,79,70,.46);
+      --ui-logo-bg: #b28c72;
+      --ui-logo-stroke: #1c2b24;
+      --source-tag: #88484d;
+      --source-attribute: #72513e;
+      --source-value: #354f46;
+    }
+
+    body[data-theme="holiday-dark"] {
+      color-scheme: dark;
+      --ui-bg: #12120e;
+      --ui-surface: #202b24;
+      --ui-surface-2: #172c20;
+      --ui-surface-3: #2b3b32;
+      --ui-surface-hover: #394b40;
+      --ui-panel: #1b2620;
+      --ui-input: #171913;
+      --ui-border: #4d6055;
+      --ui-border-strong: #99682f;
+      --ui-text: #f1d9b5;
+      --ui-muted: #d8b98e;
+      --ui-dim: #b9aa8a;
+      --ui-accent: #edc584;
+      --ui-accent-strong: #4d0c0e;
+      --ui-shadow: rgba(237,197,132,.20);
+      --ui-modal: rgba(18,18,14,.82);
+      --ui-logo-bg: #4d0c0e;
+      --ui-logo-stroke: #edc584;
+      --source-tag: #dfa39a;
+      --source-attribute: #edc584;
+      --source-value: #a6c0ab;
+    }
+
     body,
     #topbar,
     #toolbar,
@@ -976,6 +1026,9 @@ footer {
         radial-gradient(at 48% 0%, hsla(170, 83%, 68%, 1) 0px, transparent 50%) !important;
     }
     .logo-icon svg path { stroke: var(--ui-logo-stroke) !important; }
+    body:is([data-theme="holiday-light"], [data-theme="holiday-dark"]) .logo-icon {
+      background: var(--ui-logo-bg) !important;
+    }
     #autosave-indicator { color: var(--ui-dim) !important; }
     .spinner { border-color: var(--ui-border-strong); border-top-color: var(--ui-accent); }
     #panel-status-text > span:not(.spinner) { color: var(--ui-accent) !important; }

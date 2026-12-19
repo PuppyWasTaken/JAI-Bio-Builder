@@ -27,16 +27,18 @@
     <label class="theme-control" title="Builder theme">
       <span class="tb-label">Theme</span>
       <select id="theme-select" class="theme-select" aria-label="Builder theme">
-        <option value="brown">Brown (Default)</option>
-        <option value="midnight">Midnight</option>
-        <option value="cream">Off-White Cream</option>
-        <option value="white">Pure White / Bright</option>
+        <option value="brown">Default • Brown</option>
+        <option value="midnight">Dark • Midnight</option>
+        <option value="cream">Light • Off-White Cream</option>
+        <option value="white">Light • Pure White / Bright</option>
         <option value="green-pink">Light • Green + Pink</option>
         <option value="retro">Light • Retro</option>
         <option value="forest">Dark • Forest Green</option>
         <option value="charcoal">Dark • Charcoal Gray</option>
         <option value="synthwave">Dark • Synthwave</option>
         <option value="pastel-cute">Light • Pastel Cute</option>
+        <option value="holiday-light">Light • Holiday</option>
+        <option value="holiday-dark">Dark • Holiday</option>
       </select>
     </label>
     <button id="help-btn" class="header-button" type="button" aria-haspopup="dialog" aria-controls="help-dialog">
@@ -498,9 +500,10 @@
   <form id="projects-save-form">
     <label for="projects-name">Project name</label>
     <div class="project-actions">
-      <input id="projects-name" type="text" maxlength="100" placeholder="e.g. Midnight profile" autocomplete="off" required>
-      <button class="tb-btn" type="submit">Save current project</button>
+      <input id="projects-name" type="text" maxlength="100" placeholder="e.g. Midnight profile" autocomplete="off" aria-describedby="projects-save-help" required>
+      <button class="tb-btn" type="submit">Save new project</button>
     </div>
+    <p id="projects-save-help">Use an existing name to update a saved project, or enter a new name to save a separate copy.</p>
   </form>
   <details id="projects-import">
     <summary>Import a template</summary>
@@ -575,7 +578,7 @@
     </details>
     <details class="help-topic">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 3h18"/></svg>Save, reopen, and back up full bios</summary>
-      <div class="help-topic-body"><p>Click Save to Projects, enter a name, and click Save current project. Click All Projects to find and open a saved bio. When you return to the builder, Recent Projects shows up to three of the saved bios you last opened or saved. Choose Save Current Draft in the Welcome Back window to save the autosaved bio as a project before deciding what to open. Use a new name to save a variation, or use the same name to replace the previous copy after confirming. Download backup saves the whole list as JSON; Restore backup replaces that list after confirmation. Changes to an open bio stay in the editor and draft until you save them to Projects again.</p></div>
+      <div class="help-topic-body"><p>Click Save to Projects and enter a name. Choose Save new project for a separate copy, or enter an existing name and choose Update saved project to replace it after confirming. Click All Projects to find and open a saved bio. When you return to the builder, Recent Projects shows up to three of the saved bios you last opened or saved. Choose Save Current Draft in the Welcome Back window to save the autosaved bio as a project before deciding what to open. Download backup saves the whole list as JSON; Restore backup replaces that list after confirmation. Changes to an open bio stay in the editor and draft until you save them to Projects again.</p></div>
     </details>
     <details class="help-topic">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>Import an individual template file</summary>
