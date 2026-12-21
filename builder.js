@@ -1063,6 +1063,8 @@ function buildBioPreviewDoc(html) {
     `<div class="bio-preview-card _description_isbad_514"><div class="_flush_1el12_33">${html}</div></div>`,
     `font-family:${BIO_FONT_STACK};line-height:var(--chakra-lineHeights-base);color:#fff;`,
     `.bio-preview-card{width:100%;background:transparent;text-align:left;}
+     html:not([data-preview-size="desktop"]){overflow-x:hidden;}
+     html[data-preview-size="fit"] .bio-preview-card{overflow-wrap:anywhere;}
      @media (width<768px){.bio-preview-card{padding-inline:var(--chakra-space-3);}}`
   );
 }
@@ -1091,7 +1093,9 @@ function capturePreviewScroll() {
 
 previewFrame.addEventListener('load', () => {
   const doc = previewFrame.contentDocument;
-  if (doc?.URL !== 'about:srcdoc' || !pendingPreviewScroll) return;
+  if (doc?.URL !== 'about:srcdoc') return;
+  doc.documentElement.dataset.previewSize = previewSizeSelect.value;
+  if (!pendingPreviewScroll) return;
   const { left, top, anchorId, anchorTop } = pendingPreviewScroll;
   pendingPreviewScroll = null;
   const anchor = anchorId && doc.getElementById(anchorId);
@@ -1099,7 +1103,7 @@ previewFrame.addEventListener('load', () => {
   const nextTop = anchor?.getClientRects().length
     ? view.scrollY + anchor.getBoundingClientRect().top - anchorTop
     : top;
-  view.scrollTo({ left, top: nextTop, behavior: 'instant' });
+  view.scrollTo({ left: previewSizeSelect.value === 'desktop' ? left : 0, top: nextTop, behavior: 'instant' });
 });
 
 function updatePreview() {
@@ -1120,6 +1124,42 @@ livePreviewToggle.addEventListener('change', () => {
   }
   try { localStorage.setItem(LIVE_PREVIEW_KEY, livePreviewToggle.checked ? '1' : '0'); } catch (e) {}
 });
+
+const previewViewport = document.getElementById('preview-viewport');
+const previewSizeSelect = document.getElementById('preview-size');
+const previewWidthControls = document.getElementById('preview-width-controls');
+const previewWidthInput = document.getElementById('preview-width');
+
+function applyPreviewWidth() {
+  previewFrame.style.setProperty('--preview-width', `${previewWidthInput.value}px`);
+}
+
+function applyPreviewSize() {
+  const size = previewSizeSelect.value;
+  previewViewport.dataset.size = size;
+  previewWidthControls.hidden = size !== 'narrow';
+  previewViewport.scrollLeft = 0;
+
+  const doc = previewFrame.contentDocument;
+  if (doc?.URL === 'about:srcdoc') {
+    doc.documentElement.dataset.previewSize = size;
+    if (size !== 'desktop') doc.defaultView.scrollTo({ left: 0, top: doc.defaultView.scrollY, behavior: 'instant' });
+  }
+}
+
+previewSizeSelect.addEventListener('change', applyPreviewSize);
+previewWidthInput.addEventListener('input', () => {
+  if (previewWidthInput.validity.valid) applyPreviewWidth();
+});
+previewWidthInput.addEventListener('change', () => {
+  const width = previewWidthInput.valueAsNumber;
+  previewWidthInput.value = Number.isFinite(width)
+    ? Math.min(Number(previewWidthInput.max), Math.max(Number(previewWidthInput.min), Math.round(width)))
+    : previewWidthInput.defaultValue;
+  applyPreviewWidth();
+});
+applyPreviewSize();
+applyPreviewWidth();
 
 const previewBgSelect = document.getElementById('preview-background');
 const bgCustomIn      = document.getElementById('preview-bg-custom');

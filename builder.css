@@ -171,13 +171,44 @@ img {
     body.resizing #editor-pane, body.resizing #preview-pane, body.resizing #html-pane {
       border-color: #75845c;
     }
-    #preview-frame {
-      flex: 1; border: none; width: 100%; max-width: 100%; min-width: 0;
+    #preview-viewport {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden auto;
+      background: var(--ui-bg);
     }
+    #preview-frame {
+      display: block;
+      flex: none;
+      width: 100%;
+      margin-inline: auto;
+      border: none;
+    }
+    /* Stay above the bio's mobile breakpoint even when the preview pane is small. */
+    #preview-viewport[data-size="desktop"] { overflow-x: auto; }
+    #preview-viewport[data-size="desktop"] #preview-frame { width: max(100%, 769px); }
+    #preview-viewport[data-size="narrow"] #preview-frame { width: min(100%, var(--preview-width, 390px)); }
 
     #preview-pane > .pane-label { flex-wrap: wrap; gap: 6px; }
     #live-preview-label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
     #live-preview-toggle { margin: 0; accent-color: var(--ui-accent); cursor: pointer; }
+    #preview-size-controls,
+    #preview-width-controls:not([hidden]) { display: flex; align-items: center; gap: 6px; }
+    #preview-size-controls { flex-wrap: wrap; max-width: 100%; }
+    #preview-size-controls label { font-size: 10px; white-space: nowrap; }
+    #preview-size,
+    #preview-width {
+      font: inherit;
+      font-size: 12px;
+      padding: 3px 6px;
+      border: 1px solid var(--ui-border-strong);
+      border-radius: 5px;
+      background: var(--ui-surface-3);
+      color: var(--ui-text);
+    }
+    #preview-size { cursor: pointer; }
+    #preview-width { width: 64px; }
     #preview-bg-controls { display: flex; align-items: center; gap: 6px; min-width: 0; }
     #preview-bg-controls label { font-size: 10px; color: #b0b7bf; white-space: nowrap; }
     #preview-background {
@@ -1917,6 +1948,7 @@ footer {
       #column-resize, #row-resize { display: none; }
       #preview-bg-controls { max-width: 100%; }
       #preview-background { min-width: 0; flex: 1; max-width: none; }
+      #preview-width { font-size: 16px; }
       #source-editor, #source-measure { font-size: 16px; line-height: 22px; }
       #source-gutter { line-height: 22px; }
       #source-measure > div { min-height: 22px; }

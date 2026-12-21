@@ -210,6 +210,18 @@
           Preview
           <input type="checkbox" id="live-preview-toggle" aria-label="Live preview" aria-controls="preview-frame" checked>
         </label>
+        <div id="preview-size-controls">
+          <label for="preview-size">Viewport</label>
+          <select id="preview-size" aria-controls="preview-frame" autocomplete="off">
+            <option value="fit" selected>Fit to pane</option>
+            <option value="desktop">Desktop</option>
+            <option value="narrow">Narrow</option>
+          </select>
+          <div id="preview-width-controls" hidden>
+            <label for="preview-width">Width (px)</label>
+            <input type="number" id="preview-width" min="240" max="767" value="390" aria-controls="preview-frame" required>
+          </div>
+        </div>
         <div id="preview-bg-controls">
           <label for="preview-background">Background</label>
           <select id="preview-background" title="Preview background">
@@ -228,8 +240,10 @@
           <input type="color" id="preview-bg-custom" value="#1d0c31" title="Custom preview background">
         </div>
       </div>
-      <!-- Let the builder read and restore scroll while keeping preview scripts disabled. -->
-      <iframe id="preview-frame" title="Live preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      <div id="preview-viewport" role="region" aria-label="Bio preview viewport" tabindex="0">
+        <!-- Let the builder read and restore scroll while keeping preview scripts disabled. -->
+        <iframe id="preview-frame" title="Live preview" sandbox="allow-same-origin" referrerpolicy="no-referrer"></iframe>
+      </div>
     </div>
 
     <div id="row-resize" class="resize-handle" role="separator" tabindex="0" aria-label="Resize preview height" aria-orientation="horizontal" aria-valuemin="25" aria-valuemax="75" aria-valuenow="55"></div>
@@ -574,7 +588,7 @@
     </details>
     <details class="help-topic">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12c2.6-4.1 6-6 10-6s7.4 1.9 10 6c-2.6 4.1-6 6-10 6s-7.4-1.9-10-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>Edit HTML and check the preview</summary>
-      <div class="help-topic-body"><p>Type or paste markup in HTML Output to edit the source. Use Beautify to change its formatting and Auto-close to toggle automatic closing tags. To find the markup for a visual selection, select text in Edit and choose Jump to Section. Toggle Live Preview or change its background from the Preview pane.</p></div>
+      <div class="help-topic-body"><p>Type or paste markup in HTML Output to edit the source. Use Beautify to change its formatting and Auto-close to toggle automatic closing tags. To find the markup for a visual selection, select text in Edit and choose Jump to Section. Toggle Live Preview or change its background from the Preview pane.</p><p>Fit to pane wraps text to the width of the resizable Preview pane without sideways scrolling. Desktop lets you scroll sideways when the viewport is wider than the pane. In Narrow, enter a target width from 240 to 767 px. The viewport shrinks to fit the pane if needed, and content that runs past its edges is clipped.</p></div>
     </details>
     <details class="help-topic">
       <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Zm0 3h18"/></svg>Save, reopen, and back up full bios</summary>
