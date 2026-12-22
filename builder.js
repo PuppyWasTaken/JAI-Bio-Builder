@@ -1016,6 +1016,15 @@ const ROOT_VARS = `:root {
   --shadow-lg: 0 10px 15px var(--colour-black-a30);
   --transition: all .2s ease;
   --font-heading: "Jura", sans-serif;
+  --script-chat-bg: #313338;
+  --script-chat-surface: #2b2d31;
+  --script-chat-elevated: #383a40;
+  --script-chat-hover: #404249;
+  --script-chat-selected: #454851;
+  --script-chat-text: #ffffffed;
+  --script-chat-muted: #ffffff91;
+  --script-chat-border: var(--colour-white-a10);
+  --script-chat-accent: var(--colour-white-a90);
 }`;
 
 

@@ -42,10 +42,10 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     description: 'Pale white, semi-transparent buttons to use for clickable links or tags.',
     code: `
 <p class="_publicChats_1lzk6_1113">
-  <a class="_appModalBadge_tl8dj_133" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link 1</span></a>
-  <a class="_appModalBadge_tl8dj_133" href="2"><span style="color:rgb(255, 255, 255)">Tag/Link 2</span></a>
-  <a class="_appModalBadge_tl8dj_133" href="3"><span style="color:rgb(255, 255, 255)">Tag/Link 3</span></a>
-  <a class="_appModalBadge_tl8dj_133" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
+  <a class="_groupTabCount_13fzq_199" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link 1</span></a>
+  <a class="_groupTabCount_13fzq_199" href="2"><span style="color:rgb(255, 255, 255)">Tag/Link 2</span></a>
+  <a class="_groupTabCount_13fzq_199" href="3"><span style="color:rgb(255, 255, 255)">Tag/Link 3</span></a>
+  <a class="_groupTabCount_13fzq_199" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
 </p>
 `
   },
@@ -65,7 +65,7 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     categories: ['Text Containers', 'Buttons','JAI Default Styling'],
     description: 'Pale white, Semi-transparent text box with links or tags inside',
     code: `
-<p class="_container_1t11f_5">
+<p class="_container_155ad_5">
   <span style="color:rgb(255, 255, 255);font-size:2rem;">Scenario 1 Title</span><br>
   <span style="color:rgb(119, 119, 119);font-size:1rem;">Scenario Description goes here.</span><br><br>
     <a class="_quickScheduleButton_911va_941" href="1">Tag/Link 1</a>
@@ -171,7 +171,7 @@ some text goes here if you want
   category: ['Buttons', 'Text Containers','JAI Default Styling'],
   description: 'A linked panel with a title and smaller subtitle.',
   code: `
-<a href="1" class="_banner_yzyhy_17">
+<a href="1" class="_card_lixs0_11">
   <span>
     <span style="color:#ffffff;font-size:0.95em">✦ Character Lore</span>
     <br>
@@ -266,7 +266,7 @@ some text goes here if you want
     <br>
     Thank you for checking out this character! Please see the link below for more on this series.
     <br><br>
-    <a href="1" class="_button_1tlzn_27">
+    <a href="1" class="_button_1kscw_27">
       <span style="color:#f9a4f7">LINK ↗</span>
     </a>
   </span>
