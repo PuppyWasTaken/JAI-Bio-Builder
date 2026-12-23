@@ -32,6 +32,9 @@ richEditor.addEventListener('drop', event => {
 });
 const sourceEditor = document.getElementById('source-editor');
 const previewFrame = document.getElementById('preview-frame');
+const editorPane = document.getElementById('editor-pane');
+const htmlPane = document.getElementById('html-pane');
+const previewPane = document.getElementById('preview-pane');
 const statusEl     = document.getElementById('status');
 const colorSwatch  = document.getElementById('color-swatch');
 const colorInput   = document.getElementById('color-input');
@@ -1117,7 +1120,7 @@ previewFrame.addEventListener('load', () => {
 
 function updatePreview() {
   clearTimeout(_previewTimer);
-  if (!livePreviewToggle.checked) return;
+  if (previewPane.hidden || !livePreviewToggle.checked) return;
   _previewTimer = setTimeout(() => {
     // Keep the original position if another edit arrives before the preview finishes loading.
     pendingPreviewScroll ??= capturePreviewScroll();
@@ -1267,29 +1270,30 @@ function refreshClassSamples() {
 }
 
 const editorSection = document.getElementById('editor-section');
-let editorWidthRatio = 55;
-let previewHeightRatio = 55;
+let widePaneWidth = 55;
+let topPaneHeight = 55;
 try {
   const savedLayout = JSON.parse(localStorage.getItem('jaiBioBuilder_layout') || '{}');
-  editorWidthRatio = Math.min(70, Math.max(30, Number(savedLayout.column) || 55));
-  previewHeightRatio = Math.min(75, Math.max(25, Number(savedLayout.row) || 55));
+  widePaneWidth = Math.min(70, Math.max(30, Number(savedLayout.column) || 55));
+  topPaneHeight = Math.min(75, Math.max(25, Number(savedLayout.row) || 55));
 } catch (e) {}
 function applyLayoutRatios() {
-  editorSection.style.setProperty('--editor-width', editorWidthRatio + '%');
-  editorSection.style.setProperty('--preview-height', previewHeightRatio + '%');
-  document.getElementById('column-resize').setAttribute('aria-valuenow', Math.round(editorWidthRatio));
-  document.getElementById('row-resize').setAttribute('aria-valuenow', Math.round(previewHeightRatio));
+  editorSection.style.setProperty('--wide-pane-width', widePaneWidth + '%');
+  editorSection.style.setProperty('--top-pane-height', topPaneHeight + '%');
+  document.getElementById('column-resize').setAttribute('aria-valuenow', Math.round(widePaneWidth));
+  document.getElementById('row-resize').setAttribute('aria-valuenow', Math.round(topPaneHeight));
 }
 function saveLayout() {
-  try { localStorage.setItem('jaiBioBuilder_layout', JSON.stringify({ column: editorWidthRatio, row: previewHeightRatio })); } catch (e) {}
+  try { localStorage.setItem('jaiBioBuilder_layout', JSON.stringify({ column: widePaneWidth, row: topPaneHeight })); } catch (e) {}
 }
 applyLayoutRatios();
 
 for (const axis of ['column', 'row']) {
   const handle = document.getElementById(axis + '-resize');
+  const direction = () => axis === 'column' && editorSection.dataset.mode === 'wide-right' ? -1 : 1;
   const setRatio = value => {
-    if (axis === 'column') editorWidthRatio = Math.min(70, Math.max(30, value));
-    else previewHeightRatio = Math.min(75, Math.max(25, value));
+    if (axis === 'column') widePaneWidth = Math.min(70, Math.max(30, value));
+    else topPaneHeight = Math.min(75, Math.max(25, value));
     applyLayoutRatios();
   };
   handle.addEventListener('pointerdown', event => {
@@ -1299,8 +1303,9 @@ for (const axis of ['column', 'row']) {
   handle.addEventListener('pointermove', event => {
     if (!handle.hasPointerCapture(event.pointerId)) return;
     const rect = editorSection.getBoundingClientRect();
+    const columnPosition = direction() === 1 ? event.clientX - rect.left : rect.right - event.clientX;
     setRatio(axis === 'column'
-      ? (event.clientX - rect.left) / rect.width * 100
+      ? columnPosition / rect.width * 100
       : (event.clientY - rect.top) / rect.height * 100);
   });
   handle.addEventListener('lostpointercapture', () => { document.body.classList.remove('resizing'); saveLayout(); });
@@ -1309,7 +1314,9 @@ for (const axis of ['column', 'row']) {
     const positive = axis === 'column' ? 'ArrowRight' : 'ArrowDown';
     if (![negative, positive, 'Home'].includes(event.key)) return;
     event.preventDefault();
-    setRatio(event.key === 'Home' ? 55 : (axis === 'column' ? editorWidthRatio : previewHeightRatio) + (event.key === negative ? -2 : 2));
+    const ratio = axis === 'column' ? widePaneWidth : topPaneHeight;
+    const step = (event.key === negative ? -2 : 2) * direction();
+    setRatio(event.key === 'Home' ? 55 : ratio + step);
     saveLayout();
   });
   handle.addEventListener('dblclick', () => { setRatio(55); saveLayout(); });
@@ -1644,13 +1651,24 @@ function inlineBioStyles(clone, sheets, jaiClasses) {
   }
 }
 
-function syncOutput(keepSource = false, { autosave = true } = {}) {
-  sanitizeBioNodes(richEditor);
-  if (keepSource !== true && document.activeElement !== sourceEditor) {
+let sourceNeedsRefresh = false;
+
+function refreshOutputPane() {
+  if (htmlPane.hidden) return;
+  if (sourceNeedsRefresh) {
     sourceEditor.value = getOutputHTML();
+    sourceNeedsRefresh = false;
   }
   refreshSourceLines();
   queueLinkedHighlight();
+}
+
+function syncOutput(keepSource = false, { autosave = true } = {}) {
+  sanitizeBioNodes(richEditor);
+  if (keepSource !== true && document.activeElement !== sourceEditor) {
+    sourceNeedsRefresh = true;
+  }
+  refreshOutputPane();
   updatePreview();
 
   if (autosave) saveDraft();
@@ -2110,6 +2128,7 @@ function refreshSourceSyntax(html, rows) {
 }
 
 function refreshSourceLines() {
+  if (htmlPane.hidden) return;
   const html = sourceEditor.value;
   if (html !== measuredSource) {
     const rows = html.split('\n');
@@ -2319,6 +2338,8 @@ function sourceRangeForEditorRange(range) {
 }
 
 function updateLinkedHighlight() {
+  if (htmlPane.hidden) return null;
+  if (editorPane.inert) { paintLinkedLines(null); return null; }
   const mapped = sourceRangeForEditorRange(linkedEditorRange);
   if (!mapped) { paintLinkedLines(null); return null; }
   const html = sourceEditor.value;
@@ -2330,7 +2351,7 @@ function updateLinkedHighlight() {
 }
 
 function queueLinkedHighlight() {
-  if (linkedHighlightQueued) return;
+  if (htmlPane.hidden || linkedHighlightQueued) return;
   linkedHighlightQueued = true;
   queueMicrotask(() => {
     linkedHighlightQueued = false;
@@ -4152,6 +4173,199 @@ async function loadCSS() {
   }
 }
 
+const PANEL_VISIBILITY_KEY = 'jaiBioBuilder_panelVisibility';
+const PANEL_ARRANGEMENT_KEY = 'jaiBioBuilder_panelArrangement';
+const panelVisibilityDialog = document.getElementById('panel-visibility-dialog');
+const panelVisibilityInputs = [...panelVisibilityDialog.querySelectorAll('.panel-visibility-options input')];
+const layoutMode = document.getElementById('panel-layout-mode');
+const layoutMap = document.getElementById('panel-layout-map');
+const layoutTiles = [...layoutMap.querySelectorAll('.panel-layout-tile')];
+const layoutStatus = document.getElementById('panel-layout-status');
+const dragPreview = document.getElementById('panel-layout-drag');
+const defaultPanelOrder = [editorPane.id, previewPane.id, htmlPane.id];
+const panelNames = new Map(panelVisibilityInputs.map(input =>
+  [input.getAttribute('aria-controls'), input.closest('label').textContent.trim()]));
+let panelOrder = [...defaultPanelOrder];
+layoutMode.value = 'wide-left';
+try {
+  const saved = JSON.parse(localStorage.getItem(PANEL_ARRANGEMENT_KEY));
+  if ([...layoutMode.options].some(option => option.value === saved?.mode)) layoutMode.value = saved.mode;
+  if (Array.isArray(saved?.order) && saved.order.length === defaultPanelOrder.length &&
+      defaultPanelOrder.every(id => saved.order.includes(id))) panelOrder = saved.order;
+} catch (e) {}
+
+const projectActions = document.getElementById('save-project-btn').parentElement;
+const editorActionsHome = projectActions.parentElement;
+const collapsedEditorActions = document.getElementById('collapsed-editor-actions');
+const workspaceEmpty = document.getElementById('workspace-empty');
+let panelVisibility = {};
+try { panelVisibility = JSON.parse(localStorage.getItem(PANEL_VISIBILITY_KEY)) || {}; } catch (e) {}
+
+function refreshPanelLayout() {
+  editorSection.dataset.mode = layoutMap.dataset.mode = layoutMode.value;
+  const [wideVisible, topVisible, bottomVisible] = panelOrder.map((id, index) => {
+    const pane = document.getElementById(id);
+    const tile = layoutTiles[index];
+    const name = panelNames.get(id);
+    const visible = !pane.hidden && !pane.inert;
+    pane.dataset.slot = tile.dataset.slot;
+    tile.querySelector('strong').textContent = name;
+    tile.classList.toggle('is-hidden', !visible);
+    tile.setAttribute('aria-label', `${name}, slot ${tile.dataset.slot}${visible ? '' : ', hidden'}`);
+    return visible;
+  });
+  const stackVisible = topVisible || bottomVisible;
+  editorSection.dataset.columns = wideVisible && stackVisible ? 'both' : wideVisible ? 'wide' : 'stack';
+  editorSection.dataset.rows = topVisible && bottomVisible ? 'two' : 'one';
+  workspaceEmpty.hidden = wideVisible || stackVisible;
+}
+
+function savePanelArrangement() {
+  refreshPanelLayout();
+  try {
+    localStorage.setItem(PANEL_ARRANGEMENT_KEY, JSON.stringify({ mode: layoutMode.value, order: panelOrder }));
+  } catch (e) {}
+}
+
+let selectedTile = null;
+function selectLayoutTile(tile) {
+  selectedTile?.setAttribute('aria-pressed', 'false');
+  selectedTile = tile;
+  selectedTile?.setAttribute('aria-pressed', 'true');
+}
+
+function swapLayoutTiles(from, to) {
+  const fromIndex = Number(from.dataset.slot) - 1;
+  const toIndex = Number(to.dataset.slot) - 1;
+  [panelOrder[fromIndex], panelOrder[toIndex]] = [panelOrder[toIndex], panelOrder[fromIndex]];
+  selectLayoutTile(null);
+  savePanelArrangement();
+  layoutStatus.textContent = `${panelNames.get(panelOrder[toIndex])} moved to slot ${to.dataset.slot}. ` +
+    `${panelNames.get(panelOrder[fromIndex])} moved to slot ${from.dataset.slot}.`;
+  to.focus({ preventScroll: true });
+}
+
+let layoutDrag = null;
+let dropTile = null;
+let suppressTileClick = false;
+
+layoutMap.addEventListener('click', event => {
+  const tile = event.target.closest('.panel-layout-tile');
+  if (!tile || (event.detail && suppressTileClick)) return;
+  if (selectedTile && selectedTile !== tile) swapLayoutTiles(selectedTile, tile);
+  else selectLayoutTile(selectedTile === tile ? null : tile);
+});
+
+layoutMap.addEventListener('pointerdown', event => {
+  const tile = event.target.closest('.panel-layout-tile');
+  if (!tile || !event.isPrimary || event.button !== 0) return;
+  suppressTileClick = false;
+  layoutDrag = { tile, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+  tile.setPointerCapture(event.pointerId);
+});
+
+function layoutTileAt(x, y) {
+  const tile = document.elementFromPoint(x, y)?.closest('.panel-layout-tile');
+  return tile && tile !== layoutDrag.tile ? tile : null;
+}
+
+layoutMap.addEventListener('pointermove', event => {
+  if (layoutDrag?.pointerId !== event.pointerId) return;
+  if (dragPreview.hidden) {
+    if (Math.hypot(event.clientX - layoutDrag.x, event.clientY - layoutDrag.y) < 6) return;
+    selectLayoutTile(layoutDrag.tile);
+    dragPreview.textContent = layoutDrag.tile.querySelector('strong').textContent;
+    dragPreview.hidden = false;
+  }
+  dragPreview.style.left = `${event.clientX}px`;
+  dragPreview.style.top = `${event.clientY}px`;
+  dropTile?.classList.remove('is-drop-target');
+  dropTile = layoutTileAt(event.clientX, event.clientY);
+  dropTile?.classList.add('is-drop-target');
+});
+
+function clearLayoutDrag() {
+  layoutDrag = null;
+  dragPreview.hidden = true;
+  dropTile?.classList.remove('is-drop-target');
+  dropTile = null;
+}
+
+layoutMap.addEventListener('pointerup', event => {
+  if (layoutDrag?.pointerId !== event.pointerId) return;
+  if (!dragPreview.hidden) {
+    suppressTileClick = true;
+    const target = layoutTileAt(event.clientX, event.clientY);
+    if (target) swapLayoutTiles(layoutDrag.tile, target);
+    else selectLayoutTile(null);
+  }
+  clearLayoutDrag();
+});
+
+layoutMap.addEventListener('lostpointercapture', event => {
+  if (layoutDrag?.pointerId !== event.pointerId) return;
+  if (!dragPreview.hidden) selectLayoutTile(null);
+  clearLayoutDrag();
+});
+
+layoutMode.addEventListener('change', () => {
+  selectLayoutTile(null);
+  savePanelArrangement();
+});
+document.getElementById('reset-panel-layout').addEventListener('click', () => {
+  layoutMode.value = 'wide-left';
+  panelOrder = [...defaultPanelOrder];
+  widePaneWidth = topPaneHeight = 55;
+  applyLayoutRatios();
+  saveLayout();
+  selectLayoutTile(null);
+  savePanelArrangement();
+  layoutStatus.textContent = 'Default layout restored.';
+});
+
+function setPanelVisibility(pane, visible) {
+  if (pane === editorPane) {
+    editorPane.inert = !visible;
+    jumpSectionBtn.disabled = !visible;
+    collapsedEditorActions.hidden = visible;
+    (visible ? editorActionsHome : collapsedEditorActions).append(projectActions);
+    queueLinkedHighlight();
+  } else if (pane === htmlPane) {
+    if (!visible) {
+      clearTimeout(_htmlEditTimer);
+      applySourceEdit();
+      hideSourceWarningTooltip();
+    }
+    htmlPane.hidden = !visible;
+    if (visible) refreshOutputPane();
+  } else {
+    if (!visible) pendingPreviewScroll ??= capturePreviewScroll();
+    previewPane.hidden = !visible;
+    updatePreview();
+    if (!visible) previewFrame.removeAttribute('srcdoc');
+  }
+  refreshPanelLayout();
+}
+
+for (const input of panelVisibilityInputs) {
+  const pane = document.getElementById(input.getAttribute('aria-controls'));
+  input.checked = panelVisibility[pane.id] !== false;
+  if (!input.checked) setPanelVisibility(pane, false);
+  input.addEventListener('change', () => {
+    setPanelVisibility(pane, input.checked);
+    const preferences = Object.fromEntries(panelVisibilityInputs.map(option =>
+      [option.getAttribute('aria-controls'), option.checked]));
+    try { localStorage.setItem(PANEL_VISIBILITY_KEY, JSON.stringify(preferences)); } catch (e) {}
+  });
+}
+refreshPanelLayout();
+document.getElementById('panel-visibility-btn').addEventListener('click', () => panelVisibilityDialog.showModal());
+panelVisibilityDialog.addEventListener('close', () => {
+  selectLayoutTile(null);
+  clearLayoutDrag();
+  layoutStatus.textContent = '';
+});
+
 loadCSS();
 syncOutput(false, { autosave: false });
 
@@ -4214,7 +4428,7 @@ let linkSourceSelection = null;
 
 function openLinkModal() {
   const { value, selectionStart: start, selectionEnd: end } = sourceEditor;
-  linkSourceSelection = lastEditorPane === 'source' && start !== end ? { value, start, end } : null;
+  linkSourceSelection = !htmlPane.hidden && lastEditorPane === 'source' && start !== end ? { value, start, end } : null;
   linkTextField.hidden = !!linkSourceSelection;
 
   const sel = linkSourceSelection ? null : editorDoc.getSelection();
@@ -4720,7 +4934,7 @@ const renderRecentProjects = initProjects({
     clearTimeout(_htmlEditTimer);
     applySourceEdit();
     const background = previewBgSelect.value === 'custom' ? previewBg : previewBgSelect.value;
-    return { html: sourceEditor.value, background };
+    return { html: sourceNeedsRefresh ? getOutputHTML() : sourceEditor.value, background };
   },
   openProject(project) {
     clearTimeout(_htmlEditTimer);
@@ -4733,6 +4947,7 @@ const renderRecentProjects = initProjects({
     lastHTML = richEditor.innerHTML;
     sourceEditor.dataset.userEdited = '';
     sourceEditor.value = project.html;
+    sourceNeedsRefresh = false;
     sourceEditor.setSelectionRange(0, 0);
     sourceEditor.scrollTop = sourceEditor.scrollLeft = 0;
     editorWindow.scrollTo(0, 0);
