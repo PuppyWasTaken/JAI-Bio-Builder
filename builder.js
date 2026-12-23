@@ -1723,13 +1723,21 @@ const BIO_UNWRAP_TAGS = new Set(['html', 'head', 'body', 'frameset', 'applet', '
 const BIO_ID_PREFIX = 'user-content-';
 
 function sanitizeBioNodes(parent) {
-  for (const node of [...parent.childNodes]) {
+  for (let node of [...parent.childNodes]) {
     // Doctypes are normally discarded by fragment parsing; strip comments too.
     if (node.nodeType === Node.COMMENT_NODE || node.nodeType === Node.DOCUMENT_TYPE_NODE) {
       node.remove();
       continue;
     }
     if (node.nodeType !== Node.ELEMENT_NODE) continue;
+    // The HTML parser treats a stray quote in <span"> as part of the tag name.
+    if (node.localName === 'span"') {
+      const span = editorDoc.createElement('span');
+      for (const attr of node.attributes) span.setAttributeNode(attr.cloneNode());
+      span.append(...node.childNodes);
+      node.replaceWith(span);
+      node = span;
+    }
     const tag = node.localName.toLowerCase();
     if (BIO_DROP_TAGS.has(tag)) {
       node.remove();
@@ -1760,6 +1768,18 @@ function parseBioHTML(html) {
   sanitizeBioNodes(holder.content);
   return holder;
 }
+
+richEditor.addEventListener('copy', e => {
+  const selection = editorDoc.getSelection();
+  if (!e.clipboardData || !selection?.rangeCount || selection.isCollapsed) return;
+  if (!richEditor.contains(selection.getRangeAt(0).commonAncestorContainer)) return;
+
+  // The browser's rich copy includes computed editor styles in the clipboard HTML.
+  const text = selection.toString();
+  if (!text) return;
+  e.clipboardData.setData('text/plain', text);
+  e.preventDefault();
+});
 
 richEditor.addEventListener('paste', e => {
   e.preventDefault();
@@ -2924,6 +2944,68 @@ function setColorMode(mode) {
 }
 document.getElementById('btn-text-color').addEventListener('click', () => setColorMode('text'));
 document.getElementById('btn-bg-color').addEventListener('click', () => setColorMode('bg'));
+
+function colorSelection(range, property, hex) {
+  // Treat a selection at the edge of a text node as reaching the edge of its wrapper.
+  const coverage = range.cloneRange();
+  while (coverage.startContainer !== richEditor && coverage.startOffset === 0) {
+    coverage.setStartBefore(coverage.startContainer);
+  }
+  while (coverage.endContainer !== richEditor &&
+      coverage.endOffset === (coverage.endContainer.length ?? coverage.endContainer.childNodes.length)) {
+    coverage.setEndAfter(coverage.endContainer);
+  }
+
+  const elements = new Set();
+  const textRuns = [];
+  const walker = editorDoc.createTreeWalker(richEditor, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, node => {
+    if (!range.intersectsNode(node)) return NodeFilter.FILTER_REJECT;
+    if (node.nodeType === Node.TEXT_NODE) return NodeFilter.FILTER_ACCEPT;
+    return node.matches('script,style,textarea,template,[contenteditable="false" i]')
+      ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+  });
+  for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+    const start = text === range.startContainer ? range.startOffset : 0;
+    const end = text === range.endContainer ? range.endOffset : text.length;
+    if (start === end) continue;
+    // Leave ordinary spaces and indentation between inline elements alone.
+    if (/^[\t\n\f\r ]+$/.test(text.data.slice(start, end)) &&
+        editorWindow.getComputedStyle(text.parentElement).whiteSpaceCollapse === 'collapse') continue;
+
+    let target = null;
+    for (let element = text.parentElement; element !== richEditor; element = element.parentElement) {
+      if (element.localName === 'a') break;
+      if (!element.style || !element.matches('span,[style]') ||
+          coverage.comparePoint(element, 0) !== 0 ||
+          coverage.comparePoint(element, element.childNodes.length) !== 0 ||
+          isBlockish(element) || editorWindow.getComputedStyle(element).display !== 'inline') continue;
+      target = element;
+      break;
+    }
+    if (target) elements.add(target);
+    else textRuns.push({ text, start, end });
+  }
+
+  for (const element of elements) {
+    element.style.setProperty(property, hex, element.style.getPropertyPriority(property));
+  }
+
+  const { startContainer, endContainer } = range;
+  let wrappedStart, wrappedEnd;
+  for (const { text, start, end } of textRuns) {
+    if (end < text.length) text.splitText(end);
+    const selected = start ? text.splitText(start) : text;
+    const span = editorDoc.createElement('span');
+    span.style.setProperty(property, hex);
+    selected.before(span);
+    span.append(selected);
+    if (text === startContainer) wrappedStart = selected;
+    if (text === endContainer) wrappedEnd = selected;
+  }
+  if (wrappedStart) range.setStart(wrappedStart, 0);
+  if (wrappedEnd) range.setEnd(wrappedEnd, wrappedEnd.length);
+}
+
 function applyCurrentColor() {
   const hex = normalizePaletteHex(colorInput.value);
   if (!hex) {
@@ -2945,16 +3027,8 @@ function applyCurrentColor() {
   sel.addRange(targetRange);
   if (sel.isCollapsed) { statusEl.textContent = 'Select text first'; return false; }
   pushUndo();
-  const range = sel.getRangeAt(0);
-  const extracted = range.extractContents();
-  const span = document.createElement('span');
-  if (colorMode === 'text') span.style.color = hex;
-  else span.style.backgroundColor = hex;
-  span.appendChild(extracted);
-  range.insertNode(span);
-  range.selectNodeContents(span);
-  sel.removeAllRanges();
-  sel.addRange(range);
+  const property = colorMode === 'text' ? 'color' : 'background-color';
+  colorSelection(sel.getRangeAt(0), property, hex);
   syncOutput(); saveSelection();
   return true;
 }
