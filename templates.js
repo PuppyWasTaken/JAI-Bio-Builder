@@ -4,7 +4,7 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     categories: ['Gallery','JAI Default Styling'],
     description: 'Left to Right scrollable gallery for images. Replace the images with links from your media library.',
     code: `
-<p class="_groupTabs_13fzq_97">
+<p class="_groupTabs_1l5g1_97">
     <a target="_blank" rel="noopener noreferrer" class="_loadingSlide_1jy7t_38" href="1"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"></a>
     <a target="_blank" rel="noopener noreferrer" class="_loadingSlide_1jy7t_38" href="2"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"></a>
     <a target="_blank" rel="noopener noreferrer" class="_loadingSlide_1jy7t_38" href="3"><img src="https://ella.janitorai.com/media-approved/i9W9SscT-apxNNXlS-qwg.webp"></a>
@@ -42,10 +42,10 @@ window.JAI_BIO_TEMPLATES = (jaiTemplateSampleImage => [
     description: 'Pale white, semi-transparent buttons to use for clickable links or tags.',
     code: `
 <p class="_publicChats_1lzk6_1113">
-  <a class="_groupTabCount_13fzq_199" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link 1</span></a>
-  <a class="_groupTabCount_13fzq_199" href="2"><span style="color:rgb(255, 255, 255)">Tag/Link 2</span></a>
-  <a class="_groupTabCount_13fzq_199" href="3"><span style="color:rgb(255, 255, 255)">Tag/Link 3</span></a>
-  <a class="_groupTabCount_13fzq_199" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
+  <a class="_groupTabCount_1l5g1_199" href="1"><span style="color:rgb(255, 255, 255)">Tag/Link 1</span></a>
+  <a class="_groupTabCount_1l5g1_199" href="2"><span style="color:rgb(255, 255, 255)">Tag/Link 2</span></a>
+  <a class="_groupTabCount_1l5g1_199" href="3"><span style="color:rgb(255, 255, 255)">Tag/Link 3</span></a>
+  <a class="_groupTabCount_1l5g1_199" href="4"><span style="color:rgb(255, 255, 255)">Tag/Link 4</span></a>
 </p>
 `
   },
